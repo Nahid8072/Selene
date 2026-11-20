@@ -39,6 +39,8 @@ Selene is an open-source, self-hostable, Git-compatible infrastructure layer for
 
 D1–D44 are recorded in `docs/backend/DECISIONS.md`. D25–D44 exact URL/path/DNS/repository-registration rules are also consolidated in `docs/backend/POLICY_SUPPLEMENT_D25_D44.md`. D44 controls repository registration error precedence.
 
+ADR-002 is accepted. Repository synchronization uses a Go-owned Git Smart HTTP version 1 transport. Native Git remains responsible for local object storage and ref updates. The D25 protocol-target supplement, the D29 transport clarification, the single five-redirect budget, and the initial numeric limits are recorded in `docs/backend/ADR-002_GO_OWNED_SMART_HTTP_V1.md`. They do not rewrite or renumber D1–D44.
+
 ## Implementation order after source loss
 
 1. Read-only repository inspection; preserve the frontend.

@@ -190,3 +190,7 @@ Prohibited address classes include loopback, private, link-local, multicast, uns
 | 8 | Atomic three-row insert | `201`; specific remote duplicate `409 repository_already_registered`; other failure `500 not_persisted` |
 
 The registration event attributes are `{}`. The maximum size/constraint for arbitrary future `operation_events.attributes` remains a separate pending decision; do not invent a limit.
+
+### ADR-002 supplement
+
+ADR-002 is accepted and does not change the D1–D44 text above. Repository synchronization is specified in `docs/backend/ADR-002_GO_OWNED_SMART_HTTP_V1.md`: a Go-owned Git Smart HTTP version 1 transport, the D25 protocol-target supplement, the D29 Go transport clarification, one five-redirect budget shared by discovery and upload-pack, and the accepted initial numeric limits. D25’s eight-step order, registration, and D1–D44 numbering stay as written.
