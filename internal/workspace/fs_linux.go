@@ -225,7 +225,6 @@ func containsSlash(name string) bool {
 
 var (
 	errNotDir  = errors.New("not a directory")
-	errBadName = errors.New("bad name")
 	errBadType = errors.New("unexpected file type")
 	errRace    = errors.New("directory changed")
 
