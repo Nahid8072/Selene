@@ -286,6 +286,30 @@ func writeAlternates(dataDir, id, mirrorObjects string) error {
 	return writeNewFile(info, "alternates", []byte(mirrorObjects+"\n"))
 }
 
+func writeAlternatesFromWorkspace(workspace, mirrorObjects string) error {
+	root, err := openTrustedDir(workspace)
+	if err != nil {
+		return err
+	}
+	defer closeFD(root)
+	gitDir, err := openExistingDir(root, ".git")
+	if err != nil {
+		return err
+	}
+	defer closeFD(gitDir)
+	objects, err := openExistingDir(gitDir, "objects")
+	if err != nil {
+		return err
+	}
+	defer closeFD(objects)
+	info, err := openOrCreateChild(objects, "info")
+	if err != nil {
+		return err
+	}
+	defer closeFD(info)
+	return writeNewFile(info, "alternates", []byte(mirrorObjects+"\n"))
+}
+
 func closeFD(fd int) {
 	if fd >= 0 {
 		unix.Close(fd)

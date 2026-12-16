@@ -1,7 +1,9 @@
 package workspace
 
 import (
+	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -36,11 +38,13 @@ func gitAt(ctx context.Context, workspace, hooks, home string, args ...string) *
 
 func gitRun(ctx context.Context, workspace, hooks, home string, args ...string) error {
 	cmd := gitAt(ctx, workspace, hooks, home, args...)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return errGit
+		return fmt.Errorf("git: %s", strings.TrimSpace(stderr.String()))
 	}
 	return nil
 }
@@ -94,7 +98,7 @@ func provisionGit(ctx context.Context, dataDir, id, workspace, mirrorObjects, fo
 	if err := os.MkdirAll(hooks, 0o750); err != nil {
 		return err
 	}
-	if err := writeAlternates(dataDir, id, mirrorObjects); err != nil {
+	if err := writeAlternatesFromWorkspace(workspace, mirrorObjects); err != nil {
 		return err
 	}
 	kind, err := gitOutput(ctx, workspace, hooks, home, "cat-file", "-t", sha)
@@ -115,4 +119,10 @@ func provisionGit(ctx context.Context, dataDir, id, workspace, mirrorObjects, fo
 		return errHead
 	}
 	return nil
+}
+
+// CheckoutDetached checks out sha from mirrorObjects using the same alternates
+// and HEAD verification as ordinary workspace provisioning.
+func CheckoutDetached(ctx context.Context, workspace, mirrorObjects, format, sha string) error {
+	return provisionGit(ctx, "", "", workspace, mirrorObjects, format, sha)
 }
