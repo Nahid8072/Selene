@@ -28,12 +28,8 @@ func atomicWrite(dir, name string, body []byte) error {
 	if err := os.Rename(tmp, filepath.Join(dir, name)); err != nil {
 		return err
 	}
-	d, err := os.Open(dir)
-	if err != nil {
-		return err
-	}
-	defer d.Close()
-	return d.Sync()
+
+	return syncDirectory(dir)
 }
 
 func stageBatch(dir string, body []byte, meta stageMeta) (string, error) {
@@ -88,12 +84,8 @@ func appendVerified(artifactDir, runtimeDir string, body []byte, hash string) er
 	if err := f.Close(); err != nil {
 		return err
 	}
-	d, err := os.Open(artifactDir)
-	if err != nil {
-		return err
-	}
-	defer d.Close()
-	return d.Sync()
+
+	return syncDirectory(artifactDir)
 }
 
 func repairBatch(artifactDir, runtimeDir string) (string, stageMeta, error) {
