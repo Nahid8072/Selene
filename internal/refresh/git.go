@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"os/exec"
@@ -54,9 +55,24 @@ func gitRun(ctx context.Context, stdin io.Reader, args ...string) error {
 		if ctx.Err() != nil {
 			return errTimeout
 		}
-		return errGit
+		detail := strings.Join(redactPaths(strings.Fields(stderr.String())), " ")
+		if detail == "" {
+			return errGit
+		}
+		return fmt.Errorf("%s: %w", detail, errGit)
 	}
 	return nil
+}
+
+func redactPaths(fields []string) []string {
+	var out []string
+	for _, field := range fields {
+		if strings.HasPrefix(field, "/") || strings.Contains(field, `\`) || strings.Contains(field, ":\\") {
+			continue
+		}
+		out = append(out, field)
+	}
+	return out
 }
 
 var (
@@ -124,6 +140,16 @@ func haveLines(ctx context.Context, path, format string) ([]string, error) {
 
 func indexPack(ctx context.Context, path, opID string, pack io.Reader) error {
 	return gitRun(ctx, pack, "--git-dir", path, "index-pack", "--stdin", "--fix-thin", "--strict", "--keep=selene-sync-"+opID)
+}
+
+// IndexPackInto stores a pack in gitDir. keepID is the keep-file suffix.
+func IndexPackInto(ctx context.Context, gitDir, keepID string, pack io.Reader) error {
+	return indexPack(ctx, gitDir, keepID, pack)
+}
+
+// InitBare creates an empty bare repository at path.
+func InitBare(ctx context.Context, path, format string) error {
+	return initMirror(ctx, path, format)
 }
 
 func objectType(ctx context.Context, path, oid string) (string, error) {

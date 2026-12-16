@@ -680,6 +680,79 @@ func buildRequest(adv *Advertisement, haves []string) ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// UploadPinned fetches only the advertised object id sha, not every ref.
+func (s *Session) UploadPinned(ctx context.Context, sha string, dst io.Writer) error {
+	if s == nil || s.client == nil || s.adv == nil {
+		return fail(UpstreamUnavailable)
+	}
+	body, err := buildPinnedRequest(s.adv, sha, nil)
+	if err != nil {
+		return err
+	}
+	raw, err := joinEndpoint(s.base, "upload")
+	if err != nil {
+		return err
+	}
+	resp, _, _, err := s.client.exchange(ctx, http.MethodPost, raw, body, s.redirects, resultType)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	return demuxPack(resp.Body, s.adv.sideband(), dst)
+}
+
+func buildPinnedRequest(adv *Advertisement, sha string, haves []string) ([]byte, error) {
+	if adv == nil || !advertises(adv, sha) {
+		return nil, fail(UpstreamUnavailable)
+	}
+	var caps []string
+	if _, ok := adv.Capabilities["side-band-64k"]; ok {
+		caps = append(caps, "side-band-64k", "no-progress")
+	} else if _, ok := adv.Capabilities["side-band"]; ok {
+		caps = append(caps, "side-band", "no-progress")
+	}
+	if _, ok := adv.Capabilities["thin-pack"]; ok {
+		caps = append(caps, "thin-pack")
+	}
+	if _, ok := adv.Capabilities["ofs-delta"]; ok {
+		caps = append(caps, "ofs-delta")
+	}
+	if _, ok := adv.Capabilities["object-format"]; ok {
+		caps = append(caps, "object-format="+adv.Format)
+	}
+	if _, ok := adv.Capabilities["agent"]; ok {
+		caps = append(caps, "agent=selene")
+	}
+	var buf bytes.Buffer
+	line := "want " + strings.ToLower(sha)
+	if len(caps) > 0 {
+		line += " " + strings.Join(caps, " ")
+	}
+	if err := writePkt(&buf, line+"\n"); err != nil {
+		return nil, err
+	}
+	buf.WriteString("0000")
+	if err := writePkt(&buf, "done\n"); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
+
+func advertises(adv *Advertisement, sha string) bool {
+	if adv == nil || !validOID(sha, adv.Format) {
+		return false
+	}
+	if strings.EqualFold(adv.Head, sha) {
+		return true
+	}
+	for _, ref := range adv.Refs {
+		if strings.EqualFold(ref.ID, sha) || strings.EqualFold(ref.Peel, sha) {
+			return true
+		}
+	}
+	return false
+}
+
 func demuxPack(r io.Reader, sideband int, dst io.Writer) error {
 	limited := &io.LimitedReader{R: r, N: ResponseBodyLimit + 1}
 	if sideband == 0 {

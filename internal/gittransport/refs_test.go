@@ -68,4 +68,27 @@ func TestRequestFraming(t *testing.T) {
 	}
 }
 
+func TestPinnedRequestWantsOnlyTheCommit(t *testing.T) {
+	pin := "0123456789abcdef0123456789abcdef01234567"
+	other := "abcdefabcdefabcdefabcdefabcdefabcdefabcd"
+	adv := &Advertisement{
+		Format: "sha1",
+		Refs: []Ref{
+			{Name: "refs/heads/main", ID: pin},
+			{Name: "refs/heads/other", ID: other},
+		},
+	}
+	body, err := buildPinnedRequest(adv, pin, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(body)
+	if strings.Count(text, "want ") != 1 || !strings.Contains(text, "want "+pin) || strings.Contains(text, other) {
+		t.Fatalf("body = %q", text)
+	}
+	if _, err := buildPinnedRequest(adv, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", nil); err == nil {
+		t.Fatal("unadvertised pin was accepted")
+	}
+}
+
 func bytesContains(b []byte, s string) bool { return strings.Contains(string(b), s) }

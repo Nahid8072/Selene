@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"strings"
@@ -23,6 +24,7 @@ const (
 	StoragePathUnavailable = "storage_path_unavailable"
 	PathRejected           = "path_rejected"
 	NotPersisted           = "not_persisted"
+	PageOutOfRange         = "page_out_of_range"
 	UpstreamUnavailable    = gittransport.UpstreamUnavailable
 	GitTimeout             = gittransport.GitTimeout
 	Interrupted            = "interrupted"
@@ -246,9 +248,13 @@ func (s *Service) fetch(ctx context.Context, job job) (measured, string) {
 		_ = pw.Close()
 	}()
 	packErr := indexPack(ctx, path, job.opID, pr)
+	go func() { _, _ = io.Copy(io.Discard, pr) }()
 	upErr := <-errCh
 	_ = pr.Close()
 	if upErr != nil || packErr != nil {
+		if packErr != nil {
+			log.Printf("sync index-pack failed: %s", packErr.Error())
+		}
 		removeKeep(path, job.opID)
 		removeTmpPacks(path)
 		if upErr != nil {
