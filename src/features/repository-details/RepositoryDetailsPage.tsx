@@ -1,316 +1,246 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Alert, Badge, Button } from "@sakaniui/react";
 import { Link, useParams } from "react-router";
+import { SeleneApiError } from "../../api/client.ts";
+import { formatByteCount, formatWhen, unavailable } from "../../api/format.ts";
 import {
-  ActivityFeed,
-  ActivityFeedHighlight,
-  Alert,
-  Badge,
-  Button,
-  Card,
-  DonutChart,
-  EmptyState,
-  ProgressStat,
-  Table,
-  Tabs,
-} from "@sakaniui/react";
-import type { TableColumn } from "@sakaniui/react";
-import { ConfirmationReview } from "../../components/shared/ConfirmationReview.tsx";
-import { repositoryDetail } from "../../fixtures/repository-details.ts";
-import type { RepositoryDetailView } from "../../fixtures/repository-details.ts";
-import { SeriesChart } from "./SeriesChart.tsx";
+  getRepository,
+  getRepositoryCache,
+  listRepositoryCommits,
+  listRepositoryRefs,
+  type CacheEntry,
+  type CommitEntry,
+  type RefEntry,
+  type RepositoryRecord,
+} from "../../api/selene.ts";
+import { LivePager } from "../../components/shared/LivePager.tsx";
 
-const tabs = [
-  { value: "overview", label: "Overview" },
-  { value: "branches", label: "Branches" },
-  { value: "commits", label: "Commit History" },
-  { value: "objects", label: "Objects" },
-  { value: "cache", label: "Cache" },
-  { value: "activity", label: "Activity" },
-];
-
-function statusVariant(status: RepositoryDetailView["status"]): "success" | "warning" | "danger" | "info" | "neutral" {
-  switch (status) {
-    case "ready":
-      return "success";
-    case "degraded":
-      return "warning";
-    case "error":
-      return "danger";
-    case "syncing":
-      return "info";
-    default:
-      return "neutral";
-  }
+function statusVariant(status: string): "success" | "warning" | "danger" | "info" | "neutral" {
+  if (status === "ready") return "success";
+  if (status === "degraded") return "warning";
+  if (status === "error") return "danger";
+  if (status === "syncing") return "info";
+  return "neutral";
 }
 
-const actionPreviews = [
-  { id: "sync", label: "Synchronize Repository", variant: "primary" as const, consequence: "Would fetch from the remote. Confirm stays inactive, so nothing is synchronized." },
-  { id: "warm", label: "Warm Cache", variant: "secondary" as const, consequence: "Would request a warm on node-a. Confirm stays inactive, so the cache is unchanged." },
-  { id: "workspace", label: "Provision Workspace", variant: "secondary" as const, consequence: "Would open a workspace creation preview. Confirm stays inactive, so no workspace is created." },
-  { id: "benchmark", label: "Start Benchmark", variant: "secondary" as const, consequence: "Would open Benchmark Studio. Confirm stays inactive, so no benchmark starts." },
-  { id: "policy", label: "Configure Cache Policy", variant: "outline" as const, consequence: "Would show the cache policy sample. Confirm stays inactive, so the policy is not saved." },
-];
-
-function RepositoryHeader({ detail }: { detail: RepositoryDetailView }) {
-  const [action, setAction] = useState<(typeof actionPreviews)[number]["id"] | null>(null);
-  const selected = actionPreviews.find((item) => item.id === action);
-  return (
-    <header className="panel">
-      <nav className="crumb" aria-label="Breadcrumb">
-        <Link to="/">Fleet</Link>
-        <span aria-hidden="true">/</span>
-        <Link to="/repositories">Repositories</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{detail.name}</span>
-      </nav>
-      <div className="page-header">
-        <div>
-          <h1>{detail.name}</h1>
-          <p>
-            {detail.providerLabel} · {detail.connectionLabel}
-          </p>
-        </div>
-        <Badge variant={statusVariant(detail.status)}>{detail.status}</Badge>
-      </div>
-      <dl className="detail-meta">
-        <div>
-          <dt>Repository URL</dt>
-          <dd>{detail.remoteUrl}</dd>
-        </div>
-        <div>
-          <dt>Default branch</dt>
-          <dd>{detail.defaultBranch}</dd>
-        </div>
-        <div>
-          <dt>Current commit</dt>
-          <dd className="commit-sha">{detail.pinnedCommit}</dd>
-        </div>
-        <div>
-          <dt>Repository size</dt>
-          <dd>{detail.sizeLabel}</dd>
-        </div>
-        <div>
-          <dt>Git object count</dt>
-          <dd>{detail.objectLabel}</dd>
-        </div>
-        <div>
-          <dt>Last synchronization</dt>
-          <dd>{detail.lastSyncLabel}</dd>
-        </div>
-      </dl>
-      <div className="detail-actions">
-        {actionPreviews.map((item) => (
-          <Button key={item.id} type="button" variant={item.variant} size="sm" onClick={() => setAction(item.id)}>
-            {item.label}
-          </Button>
-        ))}
-      </div>
-      {selected ? <ConfirmationReview title={selected.label} consequence={selected.consequence} /> : null}
-    </header>
-  );
-}
-
-function OverviewTab({ detail }: { detail: RepositoryDetailView }) {
-  return (
-    <div className="page-stack">
-      <div className="detail-layout">
-        <Card title="Connection health" description={detail.cache.note}>
-          <p className="detail-note">
-            {detail.connectionLabel}. Default branch {detail.defaultBranch}. Last synchronization {detail.lastSyncLabel}.
-          </p>
-        </Card>
-        <Card title="Synchronization" description="Sample status for this mirror.">
-          <p className="detail-note">
-            Status {detail.status}. Pinned commit {detail.pinnedCommit}. Object count {detail.objectLabel}. Size {detail.sizeLabel}.
-          </p>
-        </Card>
-      </div>
-      <div className="chart-grid">
-        <SeriesChart
-          title="Fetch frequency"
-          caption="Fetches per 3-hour sample bucket."
-          data={detail.series}
-          dataKey="fetches"
-          seriesName="Fetches"
-          stroke="var(--color-chart-1)"
-        />
-        <SeriesChart
-          title="Object retrieval volume"
-          caption="Cached object reads, illustrative counts."
-          data={detail.series}
-          dataKey="retrievals"
-          seriesName="Retrievals"
-          stroke="var(--color-chart-2)"
-        />
-        <SeriesChart
-          title="Agent activity"
-          caption="Configured workers touching this repo."
-          data={detail.series}
-          dataKey="agents"
-          seriesName="Agents"
-          stroke="var(--color-chart-3)"
-        />
-      </div>
-    </div>
-  );
-}
-
-function BranchesTab({ detail }: { detail: RepositoryDetailView }) {
-  const columns: TableColumn<(typeof detail.branches)[number]>[] = [
-    { key: "name", header: "Branch" },
-    { key: "commit", header: "Latest commit", render: (row) => <span className="commit-sha">{row.commit}</span> },
-    { key: "updated", header: "Last updated" },
-    { key: "isDefault", header: "Default" },
-    { key: "ref", header: "Reference", render: (row) => <span className="commit-sha">{row.ref}</span> },
-  ];
-  return (
-    <Card>
-      <Table columns={columns} rows={detail.branches} rowKey={(row) => row.ref} bordered={false} responsive="auto" />
-    </Card>
-  );
-}
-
-function CommitsTab({ detail }: { detail: RepositoryDetailView }) {
-  if (detail.commits.length === 0) {
-    return (
-      <EmptyState
-        type="no-data"
-        title="No commit history in this sample"
-        description="The mirror has not recorded commits yet. Nothing is being fetched."
-      />
-    );
-  }
-  const columns: TableColumn<(typeof detail.commits)[number]>[] = [
-    { key: "sha", header: "SHA", render: (row) => <span className="commit-sha">{row.sha}</span> },
-    { key: "message", header: "Message" },
-    { key: "author", header: "Author" },
-    { key: "timestamp", header: "Timestamp" },
-    { key: "ref", header: "Branch / reference" },
-  ];
-  return (
-    <Card>
-      <Table columns={columns} rows={detail.commits} rowKey={(row) => row.sha} bordered={false} responsive="auto" />
-    </Card>
-  );
-}
-
-function ObjectsTab({ detail }: { detail: RepositoryDetailView }) {
-  if (!detail.objects || !detail.objectTotal) {
-    return (
-      <EmptyState
-        type="no-data"
-        title="Object census unavailable"
-        description="Blob, tree, and commit counts appear after the mirror finishes warming."
-      />
-    );
-  }
-  return (
-    <div className="detail-layout">
-      <Card title="Object mix" description="Blobs, trees, and commits in the sample census.">
-        <DonutChart data={detail.objects} centerValue={detail.objectTotal} centerCaption="Total objects" height={240} />
-      </Card>
-      <Card title="Counts">
-        <dl className="detail-meta">
-          {detail.objects.map((entry) => (
-            <div key={entry.label}>
-              <dt>{entry.label}</dt>
-              <dd>{entry.value.toLocaleString("en-US")}</dd>
-            </div>
-          ))}
-          <div>
-            <dt>Total objects</dt>
-            <dd>{detail.objectTotal}</dd>
-          </div>
-        </dl>
-      </Card>
-    </div>
-  );
-}
-
-function CacheTab({ detail }: { detail: RepositoryDetailView }) {
-  return (
-    <Card title="Repository cache" description={detail.cache.note}>
-      <div className="cache-health">
-        <div className="cache-status">
-          <span>Cache status</span>
-          <Badge variant={statusVariant(detail.status)}>{detail.cache.state}</Badge>
-        </div>
-        <dl className="cache-ratio">
-          <div>
-            <dt>Hits</dt>
-            <dd>{detail.cache.hits}</dd>
-          </div>
-          <div>
-            <dt>Misses</dt>
-            <dd>{detail.cache.misses}</dd>
-          </div>
-          <div>
-            <dt>Hit rate</dt>
-            <dd>{detail.cache.ratio}</dd>
-          </div>
-          <div>
-            <dt>Cached storage</dt>
-            <dd>{detail.cache.storage}</dd>
-          </div>
-        </dl>
-        <ProgressStat label="Share of the 16 GB sample volume" value={detail.cache.storage} progress={detail.cache.utilization} />
-      </div>
-    </Card>
-  );
-}
-
-function ActivityTab({ detail }: { detail: RepositoryDetailView }) {
-  return (
-    <Card title="Repository events" description="Synchronization, fetches, checkouts, queries, and object retrievals.">
-      <ActivityFeed
-        items={detail.activity.map((event) => ({
-          id: event.id,
-          actor: event.actor,
-          description: (
-            <>
-              {event.action} <ActivityFeedHighlight>{event.target}</ActivityFeedHighlight>
-            </>
-          ),
-          timestamp: event.timestamp,
-        }))}
-      />
-    </Card>
-  );
+function sourceText(value: string | null | undefined): string {
+  if (!value || value === "unavailable") return unavailable();
+  return value;
 }
 
 export default function RepositoryDetailsPage() {
-  const params = useParams();
-  const detail = repositoryDetail(params.id ?? "");
-  const [tab, setTab] = useState("overview");
+  const { id = "" } = useParams();
+  const [record, setRecord] = useState<RepositoryRecord | null>(null);
+  const [cache, setCache] = useState<CacheEntry | null>(null);
+  const [refs, setRefs] = useState<RefEntry[]>([]);
+  const [commits, setCommits] = useState<CommitEntry[]>([]);
+  const [refPage, setRefPage] = useState(1);
+  const [commitPage, setCommitPage] = useState(1);
+  const [refTotal, setRefTotal] = useState(0);
+  const [commitTotal, setCommitTotal] = useState(0);
+  const [refSize, setRefSize] = useState(20);
+  const [commitSize, setCommitSize] = useState(20);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
 
-  if (!detail) {
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    Promise.all([
+      getRepository(id),
+      getRepositoryCache(id),
+      listRepositoryRefs(id, refPage, 20),
+      listRepositoryCommits(id, commitPage, 20),
+    ])
+      .then(([next, nextCache, nextRefs, nextCommits]) => {
+        if (cancelled) return;
+        setRecord(next);
+        setCache(nextCache);
+        setRefs(nextRefs.data ?? []);
+        setCommits(nextCommits.data ?? []);
+        setRefTotal(nextRefs.total);
+        setCommitTotal(nextCommits.total);
+        setRefSize(nextRefs.page_size);
+        setCommitSize(nextCommits.page_size);
+        setError(null);
+      })
+      .catch((cause: unknown) => {
+        if (cancelled) return;
+        setRecord(null);
+        setError(cause instanceof SeleneApiError ? cause.code : "request_failed");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attempt, commitPage, id, refPage]);
+
+  if (loading && !record) {
+    return <p className="section-note">Loading repository {id}.</p>;
+  }
+  if (error || !record) {
     return (
       <div className="page-stack">
-        <EmptyState
-          type="no-results"
-          title="Repository is not in this preview"
-          description="The sample includes react, kubernetes, linux, and vscode."
-        />
-        <Link to="/repositories">Back to repositories</Link>
+        <Alert color="danger" title="Repository not available" description={error ?? "not_found"} />
+        <Button type="button" variant="outline" size="sm" onClick={() => setAttempt((value) => value + 1)}>
+          Retry
+        </Button>
+        <Link to="/repositories">Repositories</Link>
       </div>
     );
   }
 
   return (
-    <div className="page-stack">
-      <Alert
-        color="neutral"
-        title="Illustrative sample"
-        description="Charts, hit rates, and event times are deterministic fixtures. They are not live measurements, and the actions on this page do not run."
-      />
-      <RepositoryHeader detail={detail} />
-      <Tabs items={tabs} value={tab} onChange={setTab} />
-      {tab === "overview" ? <OverviewTab detail={detail} /> : null}
-      {tab === "branches" ? <BranchesTab detail={detail} /> : null}
-      {tab === "commits" ? <CommitsTab detail={detail} /> : null}
-      {tab === "objects" ? <ObjectsTab detail={detail} /> : null}
-      {tab === "cache" ? <CacheTab detail={detail} /> : null}
-      {tab === "activity" ? <ActivityTab detail={detail} /> : null}
+    <div className="page-stack page-stack--tight">
+      <header className="panel">
+        <nav className="crumb" aria-label="Breadcrumb">
+          <Link to="/repositories">Repositories</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{record.name}</span>
+        </nav>
+        <div className="page-header">
+          <div>
+            <h1>{record.name}</h1>
+            <p>{record.provider} · {record.default_branch}</p>
+          </div>
+          <Badge variant={statusVariant(record.status)}>{record.status}</Badge>
+        </div>
+        <dl className="detail-meta">
+          <div>
+            <dt>Repository ID</dt>
+            <dd className="commit-sha">{record.id}</dd>
+          </div>
+          <div>
+            <dt>Remote</dt>
+            <dd>{record.remote_url || unavailable()}</dd>
+          </div>
+          <div>
+            <dt>Pinned commit</dt>
+            <dd className="commit-sha">{record.cached_commit ?? unavailable()}</dd>
+          </div>
+          <div>
+            <dt>Last sync</dt>
+            <dd>{formatWhen(record.last_synced_at)}</dd>
+          </div>
+          <div>
+            <dt>Updated</dt>
+            <dd>{formatWhen(record.updated_at)}</dd>
+          </div>
+          <div>
+            <dt>Created</dt>
+            <dd>{formatWhen(record.created_at)}</dd>
+          </div>
+        </dl>
+        <div className="detail-actions">
+          <Button type="button" variant="secondary" size="sm" disabled>
+            Synchronize
+          </Button>
+          <Button type="button" variant="outline" size="sm" disabled>
+            Warm cache
+          </Button>
+        </div>
+      </header>
+      <section className="panel" aria-labelledby="repo-cache">
+        <h2 id="repo-cache">Cache</h2>
+        <dl className="detail-meta">
+          <div>
+            <dt>State</dt>
+            <dd>{cache?.state ?? unavailable()}</dd>
+          </div>
+          <div>
+            <dt>Object format</dt>
+            <dd>{cache?.object_format ?? unavailable()}</dd>
+          </div>
+          <div>
+            <dt>Object count</dt>
+            <dd>{cache?.object_count == null ? unavailable() : String(cache.object_count)}</dd>
+          </div>
+          <div>
+            <dt>Object count source</dt>
+            <dd>{sourceText(cache?.object_count_source)}</dd>
+          </div>
+          <div>
+            <dt>Disk</dt>
+            <dd>{formatByteCount(cache?.disk_bytes)}</dd>
+          </div>
+          <div>
+            <dt>Disk source</dt>
+            <dd>{sourceText(cache?.disk_bytes_source)}</dd>
+          </div>
+          <div>
+            <dt>Leases</dt>
+            <dd>{cache ? String(cache.lease_count) : unavailable()}</dd>
+          </div>
+          <div>
+            <dt>Last successful sync</dt>
+            <dd>{formatWhen(cache?.last_successful_sync_at)}</dd>
+          </div>
+          <div>
+            <dt>Freshness</dt>
+            <dd>{sourceText(cache?.freshness)}</dd>
+          </div>
+          <div>
+            <dt>Last error</dt>
+            <dd>{cache?.last_error_code ?? unavailable()}</dd>
+          </div>
+        </dl>
+        <p className="section-note">Hit rate and eviction count are not returned by this API.</p>
+      </section>
+      <section className="panel" aria-labelledby="repo-refs">
+        <h2 id="repo-refs">Refs</h2>
+        {refs.length === 0 ? <p className="section-note">No refs are recorded for this page. A mirror that has never been fetched is empty.</p> : (
+          <div className="live-table live-table--wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Ref</th>
+                  <th scope="col">Commit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {refs.map((ref) => (
+                  <tr key={ref.name}>
+                    <td>{ref.name}</td>
+                    <td className="commit-sha">{ref.commit_sha}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <LivePager page={refPage} pageSize={refSize} total={refTotal} onPage={setRefPage} />
+      </section>
+      <section className="panel" aria-labelledby="repo-commits">
+        <h2 id="repo-commits">Commits</h2>
+        {commits.length === 0 ? <p className="section-note">No commits are recorded for this page.</p> : (
+          <div className="live-table live-table--wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Commit</th>
+                  <th scope="col">Author</th>
+                  <th scope="col">Authored</th>
+                  <th scope="col">Message</th>
+                </tr>
+              </thead>
+              <tbody>
+                {commits.map((commit) => (
+                  <tr key={commit.commit_sha}>
+                    <td className="commit-sha">{commit.commit_sha}</td>
+                    <td>{commit.author_name ?? unavailable()}</td>
+                    <td>{formatWhen(commit.authored_at)}</td>
+                    <td>{commit.message ?? unavailable()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <LivePager page={commitPage} pageSize={commitSize} total={commitTotal} onPage={setCommitPage} />
+      </section>
     </div>
   );
 }

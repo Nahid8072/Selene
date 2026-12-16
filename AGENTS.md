@@ -7,6 +7,7 @@ You are working in Selene, a university research prototype for Git-compatible re
 Before backend coding, read:
 - `PROJECT_CONTEXT.md`
 - `docs/backend/DECISIONS.md`
+- `docs/backend/ADR-002_GO_OWNED_SMART_HTTP_V1.md`
 - `docs/backend/POLICY_SUPPLEMENT_D25_D44.md`
 - `docs/backend/openapi.yaml`
 - `docs/backend/DATABASE_SCHEMA_AND_INVARIANTS.md`

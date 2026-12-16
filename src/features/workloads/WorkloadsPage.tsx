@@ -1,4 +1,5 @@
 import { Button, Input, Select } from "@sakaniui/react";
+import { SampleBanner } from "../../components/shared/SampleBanner.tsx";
 import { IconSearch } from "@sakaniui/react/icons";
 import { MetricCard } from "../overview/MetricCard.tsx";
 import {
@@ -14,6 +15,7 @@ import { WorkloadTable } from "./WorkloadTable.tsx";
 export default function WorkloadsPage() {
   return (
     <div className="page-stack page-stack--tight">
+      <SampleBanner />
       <header className="page-header">
         <div>
           <h1>Workloads</h1>

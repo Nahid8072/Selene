@@ -32,6 +32,19 @@ export function numberOrNull(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+export function formatByteCount(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value) || value < 0) return unavailable();
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let size = value;
+  let unit = 0;
+  while (size >= 1000 && unit < units.length - 1) {
+    size /= 1000;
+    unit += 1;
+  }
+  const digits = unit === 0 || size >= 100 ? 0 : 1;
+  return `${size.toFixed(digits)} ${units[unit]}`;
+}
+
 export function shortenIdentifier(value: string): string {
   if (value.length <= 16) return value;
   return `${value.slice(0, 8)}...${value.slice(-4)}`;

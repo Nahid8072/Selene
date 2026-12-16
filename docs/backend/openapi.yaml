@@ -409,6 +409,10 @@ paths:
                 $ref: "#/components/schemas/Dataset"
         "400":
           $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
   /api/v1/datasets/{datasetID}:
     get:
       tags: [datasets]
@@ -469,6 +473,10 @@ paths:
               schema:
                 $ref: "#/components/schemas/BenchmarkConfiguration"
         "400":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "404":
           $ref: "#/components/responses/Error"
   /api/v1/benchmark-configurations/{configurationID}:
     get:
@@ -557,6 +565,73 @@ paths:
               schema:
                 $ref: "#/components/schemas/TrialPage"
         "404":
+          $ref: "#/components/responses/Error"
+    post:
+      tags: [benchmarks]
+      operationId: submitBenchmarkTrial
+      summary: Record one completed batch. The local harness presents the per-run token.
+      parameters:
+        - $ref: "#/components/parameters/RunID"
+        - $ref: "#/components/parameters/CorrelationHeader"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [arm, cache_state, concurrency, repetition, workers]
+              properties:
+                arm:
+                  $ref: "#/components/schemas/Arm"
+                cache_state:
+                  type: string
+                  enum: [cold, warm]
+                concurrency:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                repetition:
+                  type: integer
+                  minimum: 1
+                workers:
+                  type: array
+                  maxItems: 100
+                  items:
+                    type: object
+                    required: [worker_index, status, start, end]
+                    properties:
+                      worker_index:
+                        type: integer
+                      status:
+                        type: string
+                        enum: [succeeded, failed]
+                      error_code:
+                        type: string
+                      start:
+                        type: string
+                        format: date-time
+                      end:
+                        type: string
+                        format: date-time
+      responses:
+        "201":
+          description: Batch stored. The request body must be at most 256 KiB.
+          headers:
+            X-Correlation-ID:
+              $ref: "#/components/headers/CorrelationID"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
           $ref: "#/components/responses/Error"
   /api/v1/events:
     get:
@@ -767,10 +842,10 @@ components:
             invalid_remote_url, unsupported_scheme, credentials_not_accepted,
             remote_address_rejected, remote_unresolvable, dns_resolution_failed,
             redirect_limit_exceeded, invalid_repository_name, invalid_default_branch,
-            repository_already_registered, storage_path_unavailable, invalid_commit_sha,
+            repository_already_registered, resource_already_exists, storage_path_unavailable, invalid_commit_sha,
             not_found, cache_not_ready, lease_held, sync_in_progress, upstream_unavailable,
             disk_full, git_timeout, not_persisted, path_rejected, head_mismatch,
-            interrupted, page_out_of_range.
+            interrupted, page_out_of_range, concurrency_not_admitted.
         message:
           type: string
         correlation_id:
@@ -917,6 +992,14 @@ components:
           type: integer
           format: int64
           nullable: true
+        object_count_source:
+          type: string
+          nullable: true
+          description: Stored source for object_count, such as git_cat_file. Null when the count was not measured.
+        disk_bytes_source:
+          type: string
+          nullable: true
+          description: Stored source for disk_bytes, such as directory_walk. Null when the byte count was not measured.
         lease_count:
           type: integer
           minimum: 0
@@ -1183,6 +1266,7 @@ components:
       properties:
         id:
           type: string
+          description: Protocol ids keep fixed names. Another public dataset id may be supplied with a repository id.
         kind:
           $ref: "#/components/schemas/DatasetKind"
         name:
