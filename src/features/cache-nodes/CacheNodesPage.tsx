@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SampleBanner } from "../../components/shared/SampleBanner.tsx";
 import { Alert, Badge, Button, EmptyState } from "@sakaniui/react";
 import { MetricCard } from "../overview/MetricCard.tsx";
 import { CacheStorageBreakdown } from "../cache/CacheStorageBreakdown.tsx";
@@ -14,6 +15,7 @@ export default function CacheNodesPage() {
   const [selected, setSelected] = useState(nodeRecord.id);
   return (
     <div className="page-stack page-stack--tight">
+      <SampleBanner />
       <header className="page-header">
         <div>
           <h1>Cache Nodes</h1>

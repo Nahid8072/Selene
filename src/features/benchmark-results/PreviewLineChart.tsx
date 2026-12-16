@@ -14,12 +14,14 @@ export function PreviewLineChart({
   domain,
   ticks,
   lines,
+  note = "Illustrative preview data. These values are not measurements from Selene.",
 }: {
   data: Record<string, string | number>[];
   unit: string;
   domain: [number, number];
   ticks: number[];
   lines: { key: string; name: string; stroke: string }[];
+  note?: string;
 }) {
   return (
     <div className="resource-chart" aria-label={unit}>
@@ -56,7 +58,7 @@ export function PreviewLineChart({
           ))}
         </LineChart>
       </ResponsiveContainer>
-      <p className="detail-note">Unit: {unit}. Illustrative preview data — synthetic, not measured.</p>
+      <p className="detail-note">Unit: {unit}. {note}</p>
     </div>
   );
 }
