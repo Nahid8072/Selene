@@ -194,3 +194,13 @@ The registration event attributes are `{}`. The maximum size/constraint for arbi
 ### ADR-002 supplement
 
 ADR-002 is accepted and does not change the D1–D44 text above. Repository synchronization is specified in `docs/backend/ADR-002_GO_OWNED_SMART_HTTP_V1.md`: a Go-owned Git Smart HTTP version 1 transport, the D25 protocol-target supplement, the D29 Go transport clarification, one five-redirect budget shared by discovery and upload-pack, and the accepted initial numeric limits. D25’s eight-step order, registration, and D1–D44 numbering stay as written.
+
+### Milestone 7 supplement
+
+Dataset and benchmark-configuration ids are caller-supplied. A duplicate primary key on `selene.datasets` (`datasets_pkey`) or `selene.benchmark_configurations` (`benchmark_configurations_pkey`) is `409 resource_already_exists`. `repository_already_registered` remains only the repository remote-URL conflict. Other unique violations are not reported with this code. This supplement does not change D1–D44.
+
+A public dataset id outside the four protocol rows may be created through the existing `POST /api/v1/datasets` route. It must use kind `public_repository`, a repository id, a lowercase name, and a null pin. The four protocol ids keep their fixed names. This does not change D1–D44 or those four rows.
+
+### Gate 8 supplement
+
+`POST /api/v1/benchmarks/{runID}/trials` records one batch. A duplicate trial key is `409 resource_already_exists`. A configuration whose concurrencies are outside 1, 5, and 10 is `400 concurrency_not_admitted` and creates no run. This supplement does not change D1–D44.

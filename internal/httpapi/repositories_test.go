@@ -59,8 +59,11 @@ func TestCreateRepositoryHTTP(t *testing.T) {
 	}
 	get := httptest.NewRecorder()
 	h.Routes().ServeHTTP(get, httptest.NewRequest(http.MethodGet, "/api/v1/repositories", nil))
-	if get.Code != http.StatusMethodNotAllowed {
-		t.Fatalf("list = %d", get.Code)
+	if get.Code != http.StatusInternalServerError || decodeErr(t, get).Code != register.NotPersisted {
+		t.Fatalf("list = %d %s", get.Code, get.Body.String())
+	}
+	if strings.Contains(get.Body.String(), secret) || strings.Contains(get.Body.String(), data) {
+		t.Fatal("list leaked a credential or filesystem path")
 	}
 }
 

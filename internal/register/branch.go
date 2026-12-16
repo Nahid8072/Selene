@@ -17,7 +17,7 @@ func checkBranch(ctx context.Context, name string) *Error {
 	cmd := exec.CommandContext(ctx, "git", "check-ref-format", "--branch", name)
 	cmd.Stdout = io.Discard
 	cmd.Stderr = io.Discard
-	cmd.Env = gitEnv()
+	cmd.Env = append(gitEnv(), "GIT_DIR="+os.DevNull)
 	if err := cmd.Run(); err != nil {
 		if ctx.Err() != nil || errors.Is(err, exec.ErrNotFound) {
 			return failCode(NotPersisted)

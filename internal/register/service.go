@@ -12,6 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 // Service registers one repository. Lookup and Begin are injected.
@@ -22,6 +23,7 @@ type Service struct {
 	DataDir     string
 	Lookup      Lookup
 	Begin       func(context.Context) (pgx.Tx, error)
+	Pool        *pgxpool.Pool
 	CheckBranch func(context.Context, string) *Error
 	FailEvent   bool
 }

@@ -15,6 +15,8 @@ const (
 	RemoteUnresolvable          = "remote_unresolvable"
 	DNSResolutionFailed         = "dns_resolution_failed"
 	NotPersisted                = "not_persisted"
+	NotFound                    = "not_found"
+	PageOutOfRange              = "page_out_of_range"
 )
 
 // Error is one D44 failure. The text is only the stable code.
@@ -38,6 +40,8 @@ func failCode(code string) *Error {
 	switch code {
 	case RepositoryAlreadyRegistered:
 		return fail(http.StatusConflict, code)
+	case NotFound:
+		return fail(http.StatusNotFound, code)
 	case StoragePathUnavailable, NotPersisted:
 		return fail(http.StatusInternalServerError, code)
 	case DNSResolutionFailed:
