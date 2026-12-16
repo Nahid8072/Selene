@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SampleBanner } from "../../components/shared/SampleBanner.tsx";
 import { Input, Select, Switch, Tabs } from "@sakaniui/react";
 import { cacheSettings, controlPlaneSettings, generalSettings, settingsNotice, workspaceSettings } from "../../fixtures/settings.ts";
 import { ConfigurationGroup } from "./ConfigurationGroup.tsx";
@@ -25,6 +26,7 @@ export default function SettingsPage() {
   const [section, setSection] = useState("general");
   return (
     <div className="page-stack page-stack--tight">
+      <SampleBanner />
       <header className="page-header">
         <div>
           <h1>System Settings</h1>

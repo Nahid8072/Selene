@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SampleBanner } from "../../components/shared/SampleBanner.tsx";
 import { SegmentedControl, Tabs } from "@sakaniui/react";
 import { metricOptions, type MetricId } from "../../fixtures/observability.ts";
 import { AlertList } from "./AlertList.tsx";
@@ -29,6 +30,7 @@ export default function ObservabilityPage() {
   const [range, setRange] = useState("24h");
   return (
     <div className="page-stack page-stack--tight">
+      <SampleBanner />
       <header className="page-header">
         <div>
           <h1>Observability</h1>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SampleBanner } from "../../components/shared/SampleBanner.tsx";
 import { Button, Tabs } from "@sakaniui/react";
 import { integrationNotice, integrations } from "../../fixtures/integrations.ts";
 import { APIKeyPreview } from "./APIKeyPreview.tsx";
@@ -20,6 +21,7 @@ export default function IntegrationsPage() {
   const [section, setSection] = useState("overview");
   return (
     <div className="page-stack page-stack--tight">
+      <SampleBanner />
       <header className="page-header">
         <div>
           <h1>API & Integrations</h1>
