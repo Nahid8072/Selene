@@ -1,4 +1,5 @@
 import { EmptyState } from "@sakaniui/react";
+import { SampleBanner } from "../../components/shared/SampleBanner.tsx";
 import { Link, useParams } from "react-router";
 import { workloadDetail } from "../../fixtures/workload-details.ts";
 import { MetricCard } from "../overview/MetricCard.tsx";
@@ -37,6 +38,7 @@ export default function WorkloadDetailsPage() {
   ];
   return (
     <div className="page-stack page-stack--tight">
+      <SampleBanner />
       <WorkloadDetailHeader detail={detail} />
       <section className="kpi-grid kpi-grid--five" aria-label="Workload job summary">
         {metrics.map((metric) => (

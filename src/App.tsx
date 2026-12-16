@@ -35,6 +35,7 @@ export default function App() {
           <Route path="/cache/nodes" element={<CacheNodesPage />} />
           <Route path="/benchmarks" element={<BenchmarkStudioPage />} />
           <Route path="/benchmarks/results" element={<BenchmarkResultsPage />} />
+          <Route path="/benchmarks/results/:runId" element={<BenchmarkResultsPage />} />
           <Route path="/observability" element={<ObservabilityPage />} />
           <Route path="/integrations" element={<IntegrationsPage />} />
           <Route path="/security" element={<SecurityPage />} />

@@ -1,19 +1,13 @@
 import { Badge } from "@sakaniui/react";
-import type { WorkspaceStatus } from "../../fixtures/workspaces.ts";
 
-function variant(status: WorkspaceStatus): "success" | "warning" | "danger" | "info" | "neutral" {
-  switch (status) {
-    case "running":
-      return "success";
-    case "queued":
-      return "info";
-    case "failed":
-      return "danger";
-    default:
-      return "neutral";
-  }
+function variant(status: string): "success" | "warning" | "danger" | "info" | "neutral" {
+  if (status === "ready") return "success";
+  if (status === "failed") return "danger";
+  if (status === "provisioning" || status === "requested") return "info";
+  if (status === "destroying" || status === "stopping") return "warning";
+  return "neutral";
 }
 
-export function WorkspaceStatusBadge({ status }: { status: WorkspaceStatus }) {
+export function WorkspaceStatusBadge({ status }: { status: string }) {
   return <Badge variant={variant(status)}>{status}</Badge>;
 }
