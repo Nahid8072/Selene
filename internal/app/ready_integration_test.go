@@ -72,7 +72,7 @@ func TestReadyzWhenDatabaseAvailable(t *testing.T) {
 		t.Fatal(err)
 	}
 	repo.Body.Close()
-	if repo.StatusCode != http.StatusMethodNotAllowed {
+	if repo.StatusCode != http.StatusOK {
 		t.Fatalf("repositories status = %d", repo.StatusCode)
 	}
 	cancel()

@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"selene/internal/benchmark"
 	"selene/internal/config"
 	"selene/internal/db"
 	"selene/internal/gittransport"
@@ -16,6 +17,7 @@ import (
 	"selene/internal/listen"
 	"selene/internal/refresh"
 	"selene/internal/register"
+	"selene/internal/registry"
 	"selene/internal/workspace"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -61,6 +63,7 @@ func Run(ctx context.Context, getenv func(string) string) error {
 	registration := &register.Service{
 		DataDir: getenv(config.EnvDataDir),
 		Lookup:  register.DefaultLookup,
+		Pool:    pool,
 	}
 	syncer := &refresh.Service{
 		Root:    ctx,
@@ -81,7 +84,16 @@ func Run(ctx context.Context, getenv func(string) string) error {
 			return err
 		}
 	}
-	handler := httpapi.Handler{Ready: unavailable, Register: registration, Sync: syncer, Workspaces: workspaces}
+	registrySvc := &registry.Service{Pool: pool}
+	bench := &benchmark.Service{Pool: pool, DataDir: getenv(config.EnvDataDir), Root: ctx}
+	if pool != nil && bench.DataDir != "" {
+		if err := bench.Recover(ctx); err != nil {
+			return err
+		}
+	}
+	handler := httpapi.Handler{
+		Ready: unavailable, Register: registration, Sync: syncer, Workspaces: workspaces, Registry: registrySvc, Benchmarks: bench,
+	}
 	if pool != nil {
 		registration.Begin = pool.Begin
 		handler.Ready = func(c context.Context) error {

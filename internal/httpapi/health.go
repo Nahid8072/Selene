@@ -9,8 +9,10 @@ import (
 	"net/http"
 	"time"
 
+	"selene/internal/benchmark"
 	"selene/internal/refresh"
 	"selene/internal/register"
+	"selene/internal/registry"
 	"selene/internal/workspace"
 )
 
@@ -26,6 +28,8 @@ type Handler struct {
 	Register   *register.Service
 	Sync       *refresh.Service
 	Workspaces *workspace.Service
+	Registry   *registry.Service
+	Benchmarks *benchmark.Service
 }
 
 func (h Handler) Routes() http.Handler {
@@ -34,12 +38,28 @@ func (h Handler) Routes() http.Handler {
 	mux.HandleFunc("GET /readyz", h.readyz)
 	mux.HandleFunc("GET /api/v1/security", h.security)
 	mux.HandleFunc("POST /api/v1/repositories", h.createRepository)
+	mux.HandleFunc("GET /api/v1/repositories", h.listRepositories)
+	mux.HandleFunc("GET /api/v1/repositories/{repositoryID}", h.getRepository)
+	mux.HandleFunc("GET /api/v1/repositories/{repositoryID}/cache", h.getRepositoryCache)
+	mux.HandleFunc("GET /api/v1/repositories/{repositoryID}/refs", h.listRepositoryRefs)
+	mux.HandleFunc("GET /api/v1/repositories/{repositoryID}/commits", h.listRepositoryCommits)
 	mux.HandleFunc("POST /api/v1/repositories/{repositoryID}/sync", h.syncRepository)
+	mux.HandleFunc("GET /api/v1/cache", h.getCache)
 	mux.HandleFunc("POST /api/v1/workspaces", h.createWorkspace)
 	mux.HandleFunc("GET /api/v1/workspaces", h.listWorkspaces)
 	mux.HandleFunc("GET /api/v1/workspaces/{workspaceID}", h.getWorkspace)
 	mux.HandleFunc("DELETE /api/v1/workspaces/{workspaceID}", h.destroyWorkspace)
 	mux.HandleFunc("GET /api/v1/operations/{operationID}", h.getOperation)
+	mux.HandleFunc("POST /api/v1/datasets", h.createDataset)
+	mux.HandleFunc("GET /api/v1/datasets", h.listDatasets)
+	mux.HandleFunc("GET /api/v1/datasets/{datasetID}", h.getDataset)
+	mux.HandleFunc("POST /api/v1/benchmark-configurations", h.createConfiguration)
+	mux.HandleFunc("GET /api/v1/benchmark-configurations", h.listConfigurations)
+	mux.HandleFunc("GET /api/v1/benchmark-configurations/{configurationID}", h.getConfiguration)
+	mux.HandleFunc("POST /api/v1/benchmarks", h.createBenchmark)
+	mux.HandleFunc("GET /api/v1/benchmarks/{runID}", h.getBenchmark)
+	mux.HandleFunc("GET /api/v1/benchmarks/{runID}/trials", h.listBenchmarkTrials)
+	mux.HandleFunc("POST /api/v1/benchmarks/{runID}/trials", h.ingestBenchmarkTrial)
 	return mux
 }
 

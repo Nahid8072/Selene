@@ -67,7 +67,7 @@ func TestReadyz(t *testing.T) {
 
 func TestOnlyHealthRoutes(t *testing.T) {
 	h := Handler{}
-	for _, path := range []string{"/api/v1/benchmarks", "/api/v1/config", "/api/v1/metrics", "/api/v1/security/keys"} {
+	for _, path := range []string{"/api/v1/config", "/api/v1/metrics", "/api/v1/security/keys"} {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
 		rec := httptest.NewRecorder()
 		h.Routes().ServeHTTP(rec, req)
@@ -78,8 +78,14 @@ func TestOnlyHealthRoutes(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/repositories", nil)
 	rec := httptest.NewRecorder()
 	h.Routes().ServeHTTP(rec, req)
-	if rec.Code != http.StatusMethodNotAllowed {
+	if rec.Code != http.StatusInternalServerError {
 		t.Fatalf("GET /api/v1/repositories status = %d", rec.Code)
+	}
+	req = httptest.NewRequest(http.MethodGet, "/api/v1/benchmarks", nil)
+	rec = httptest.NewRecorder()
+	h.Routes().ServeHTTP(rec, req)
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("GET /api/v1/benchmarks status = %d", rec.Code)
 	}
 }
 
