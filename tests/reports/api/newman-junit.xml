@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Selene API tests" tests="74" time="0.326">
+  <testsuite name="01 Health and security / GET /healthz - process is up" id="abf4caaa-561d-4ada-a5ed-76e1cff68cf8" timestamp="2026-12-17T05:43:25.779Z" tests="4" failures="0" errors="0" time="0.019">
+    <testcase name="Status is 200" time="0.019" classname="01HealthAndSecurityGetHealthzProcessIsUp"/>
+    <testcase name="Response is JSON" time="0.019" classname="01HealthAndSecurityGetHealthzProcessIsUp"/>
+    <testcase name="status is up" time="0.019" classname="01HealthAndSecurityGetHealthzProcessIsUp"/>
+    <testcase name="correlation_id present" time="0.019" classname="01HealthAndSecurityGetHealthzProcessIsUp"/>
+  </testsuite>
+  <testsuite name="01 Health and security / GET /readyz - database ready" id="eae50e85-6f61-4cfe-a872-51877de0dd91" timestamp="2026-12-17T05:43:25.779Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="01HealthAndSecurityGetReadyzDatabaseReady"/>
+    <testcase name="Response is JSON" time="0.002" classname="01HealthAndSecurityGetReadyzDatabaseReady"/>
+    <testcase name="status is ready" time="0.002" classname="01HealthAndSecurityGetReadyzDatabaseReady"/>
+    <testcase name="database check is up" time="0.002" classname="01HealthAndSecurityGetReadyzDatabaseReady"/>
+  </testsuite>
+  <testsuite name="01 Health and security / GET /api/v1/security - enforcement deferred" id="556565ef-6bca-4752-adbf-562a124de981" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 200" time="0.001" classname="01HealthAndSecurityGetApiV1SecurityEnforcementDeferred"/>
+    <testcase name="Response is JSON" time="0.001" classname="01HealthAndSecurityGetApiV1SecurityEnforcementDeferred"/>
+    <testcase name="IAM is not enforced in v1" time="0.001" classname="01HealthAndSecurityGetApiV1SecurityEnforcementDeferred"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - register (201)" id="f1bc0dbf-1c4d-4654-bb65-7edd8fb45169" timestamp="2026-12-17T05:43:25.779Z" tests="5" failures="0" errors="0" time="0.008">
+    <testcase name="Status is 201" time="0.008" classname="02RepositoriesPostRepositoryRegister201"/>
+    <testcase name="Response is JSON" time="0.008" classname="02RepositoriesPostRepositoryRegister201"/>
+    <testcase name="Row echoes request" time="0.008" classname="02RepositoriesPostRepositoryRegister201"/>
+    <testcase name="New repository is registered with no cached commit" time="0.008" classname="02RepositoriesPostRepositoryRegister201"/>
+    <testcase name="id is a UUID" time="0.008" classname="02RepositoriesPostRepositoryRegister201"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - duplicate remote (409)" id="a86f0dae-e01b-4e06-8d86-7f0c7b85406b" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Status is 409" time="0.006" classname="02RepositoriesPostRepositoryDuplicateRemote409"/>
+    <testcase name="Error envelope carries code repository_already_registered" time="0.006" classname="02RepositoriesPostRepositoryDuplicateRemote409"/>
+    <testcase name="Correlation header matches body" time="0.006" classname="02RepositoriesPostRepositoryDuplicateRemote409"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - missing default_branch (400)" id="8624c165-6e36-4a60-b002-9893db78093e" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="02RepositoriesPostRepositoryMissingDefaultBranch400"/>
+    <testcase name="Error envelope carries code invalid_default_branch" time="0.001" classname="02RepositoriesPostRepositoryMissingDefaultBranch400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="02RepositoriesPostRepositoryMissingDefaultBranch400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - invalid default_branch (400)" id="59963bf5-7caf-408b-b1e5-ad2277844f6d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 400" time="0.004" classname="02RepositoriesPostRepositoryInvalidDefaultBranch400"/>
+    <testcase name="Error envelope carries code invalid_default_branch" time="0.004" classname="02RepositoriesPostRepositoryInvalidDefaultBranch400"/>
+    <testcase name="Correlation header matches body" time="0.004" classname="02RepositoriesPostRepositoryInvalidDefaultBranch400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - empty name (400)" id="d5d81310-0ba6-48e7-acbb-f61f4b9d5a3e" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="02RepositoriesPostRepositoryEmptyName400"/>
+    <testcase name="Error envelope carries code invalid_repository_name" time="0.001" classname="02RepositoriesPostRepositoryEmptyName400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="02RepositoriesPostRepositoryEmptyName400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - http scheme (400)" id="0356648f-b002-42df-8c08-34f4a56318aa" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Status is 400" time="0.005" classname="02RepositoriesPostRepositoryHttpScheme400"/>
+    <testcase name="Error envelope carries code unsupported_scheme" time="0.005" classname="02RepositoriesPostRepositoryHttpScheme400"/>
+    <testcase name="Correlation header matches body" time="0.005" classname="02RepositoriesPostRepositoryHttpScheme400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - credentials in URL (400)" id="489b3ce1-1c4e-45f4-8f90-886090af67ef" timestamp="2026-12-17T05:43:25.779Z" tests="4" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 400" time="0.003" classname="02RepositoriesPostRepositoryCredentialsInUrl400"/>
+    <testcase name="Error envelope carries code credentials_not_accepted" time="0.003" classname="02RepositoriesPostRepositoryCredentialsInUrl400"/>
+    <testcase name="Correlation header matches body" time="0.003" classname="02RepositoriesPostRepositoryCredentialsInUrl400"/>
+    <testcase name="Secret is not echoed" time="0.003" classname="02RepositoriesPostRepositoryCredentialsInUrl400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - access_token field (400)" id="80a11812-588c-48e8-98bc-ef7eca95189d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="02RepositoriesPostRepositoryAccessTokenField400"/>
+    <testcase name="Error envelope carries code credentials_not_accepted" time="0.001" classname="02RepositoriesPostRepositoryAccessTokenField400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="02RepositoriesPostRepositoryAccessTokenField400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - loopback remote (400)" id="18b6b93d-89f0-4a4c-8a74-4c516659a1cc" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 400" time="0.004" classname="02RepositoriesPostRepositoryLoopbackRemote400"/>
+    <testcase name="Error envelope carries code remote_address_rejected" time="0.004" classname="02RepositoriesPostRepositoryLoopbackRemote400"/>
+    <testcase name="Correlation header matches body" time="0.004" classname="02RepositoriesPostRepositoryLoopbackRemote400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - unknown field (400)" id="9f883e84-bd9a-4b59-b82f-6dd82c03921d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="02RepositoriesPostRepositoryUnknownField400"/>
+    <testcase name="Error envelope carries code unknown_field" time="0.001" classname="02RepositoriesPostRepositoryUnknownField400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="02RepositoriesPostRepositoryUnknownField400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository - malformed JSON (400)" id="b2351db8-f3ca-4bf6-9db8-4e700851908d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="02RepositoriesPostRepositoryMalformedJson400"/>
+    <testcase name="Error envelope carries code invalid_request_body" time="0.002" classname="02RepositoriesPostRepositoryMalformedJson400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="02RepositoriesPostRepositoryMalformedJson400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / GET repositories - list (200)" id="a19e0cf3-73e2-4ee6-9025-7a2e0d40cc78" timestamp="2026-12-17T05:43:25.779Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="02RepositoriesGetRepositoriesList200"/>
+    <testcase name="Response is JSON" time="0.002" classname="02RepositoriesGetRepositoriesList200"/>
+    <testcase name="Page envelope shape" time="0.002" classname="02RepositoriesGetRepositoriesList200"/>
+    <testcase name="Registered repository is listed" time="0.002" classname="02RepositoriesGetRepositoriesList200"/>
+  </testsuite>
+  <testsuite name="02 Repositories / GET repositories - page=0 (400)" id="cf40a514-36ca-421a-919c-ddc7c38afb0d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="02RepositoriesGetRepositoriesPage0400"/>
+    <testcase name="Error envelope carries code page_out_of_range" time="0.001" classname="02RepositoriesGetRepositoriesPage0400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="02RepositoriesGetRepositoriesPage0400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / GET repositories - page_size=101 (400)" id="f6aeea8c-8d34-4746-8215-8cb7ebcd684d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="02RepositoriesGetRepositoriesPageSize101400"/>
+    <testcase name="Error envelope carries code page_out_of_range" time="0.002" classname="02RepositoriesGetRepositoriesPageSize101400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="02RepositoriesGetRepositoriesPageSize101400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / GET repositories - page past the end (400)" id="fb62f9e0-b021-4efb-9f6a-26c9c3164a3b" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 400" time="0.004" classname="02RepositoriesGetRepositoriesPagePastTheEnd400"/>
+    <testcase name="Error envelope carries code page_out_of_range" time="0.004" classname="02RepositoriesGetRepositoriesPagePastTheEnd400"/>
+    <testcase name="Correlation header matches body" time="0.004" classname="02RepositoriesGetRepositoriesPagePastTheEnd400"/>
+  </testsuite>
+  <testsuite name="02 Repositories / GET repository - by id (200)" id="5d7fe7cf-520b-488d-a3a3-5b7fe144fe2e" timestamp="2026-12-17T05:43:25.779Z" tests="4" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="02RepositoriesGetRepositoryById200"/>
+    <testcase name="Response is JSON" time="0.002" classname="02RepositoriesGetRepositoryById200"/>
+    <testcase name="Same repository" time="0.002" classname="02RepositoriesGetRepositoryById200"/>
+    <testcase name="Remote URL stored as given" time="0.002" classname="02RepositoriesGetRepositoryById200"/>
+  </testsuite>
+  <testsuite name="02 Repositories / GET repository - unknown id (404)" id="00b81e5e-4a41-4315-9924-dbe9a9a4f898" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="02RepositoriesGetRepositoryUnknownId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="02RepositoriesGetRepositoryUnknownId404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="02RepositoriesGetRepositoryUnknownId404"/>
+  </testsuite>
+  <testsuite name="02 Repositories / GET repository - malformed id (404)" id="7d1c049d-7052-4963-9e68-0fd9fa184dfd" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="02RepositoriesGetRepositoryMalformedId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="02RepositoriesGetRepositoryMalformedId404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="02RepositoriesGetRepositoryMalformedId404"/>
+  </testsuite>
+  <testsuite name="02 Repositories / GET repository refs - unknown id (404)" id="06758f0a-7f83-403d-ba27-a7f3005fb183" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 404" time="0.001" classname="02RepositoriesGetRepositoryRefsUnknownId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.001" classname="02RepositoriesGetRepositoryRefsUnknownId404"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="02RepositoriesGetRepositoryRefsUnknownId404"/>
+  </testsuite>
+  <testsuite name="02 Repositories / POST repository sync - unknown id (404)" id="24c5ebb6-21b3-4e9a-b1e2-01ff15db071b" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="02RepositoriesPostRepositorySyncUnknownId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="02RepositoriesPostRepositorySyncUnknownId404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="02RepositoriesPostRepositorySyncUnknownId404"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / POST repository - register chi (201 or 409)" id="e6228ff0-8679-4164-ac28-f7f683d3471b" timestamp="2026-12-17T05:43:25.779Z" tests="1" failures="0" errors="0" time="0.006">
+    <testcase name="Registered now or already" time="0.006" classname="03MirrorSyncNeedsGithubComPostRepositoryRegisterChi201Or409"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / GET repositories - find chi id (200)" id="a4a0a9c6-2bf4-445f-b0de-921292eeae83" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 200" time="0.003" classname="03MirrorSyncNeedsGithubComGetRepositoriesFindChiId200"/>
+    <testcase name="Response is JSON" time="0.003" classname="03MirrorSyncNeedsGithubComGetRepositoriesFindChiId200"/>
+    <testcase name="chi is listed exactly once" time="0.003" classname="03MirrorSyncNeedsGithubComGetRepositoriesFindChiId200"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / POST repository sync - start (202)" id="73f99578-247e-4ef0-92d7-4bb23d3491a8" timestamp="2026-12-17T05:43:25.779Z" tests="4" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 202" time="0.004" classname="03MirrorSyncNeedsGithubComPostRepositorySyncStart202"/>
+    <testcase name="Response is JSON" time="0.004" classname="03MirrorSyncNeedsGithubComPostRepositorySyncStart202"/>
+    <testcase name="Operation is running" time="0.004" classname="03MirrorSyncNeedsGithubComPostRepositorySyncStart202"/>
+    <testcase name="operation_id returned" time="0.004" classname="03MirrorSyncNeedsGithubComPostRepositorySyncStart202"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / GET operation - poll sync until done" id="851dde14-47f3-43e6-915f-2c923cd5d537" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 200" time="0.003" classname="03MirrorSyncNeedsGithubComGetOperationPollSyncUntilDone"/>
+    <testcase name="Operation succeeded" time="0.003" classname="03MirrorSyncNeedsGithubComGetOperationPollSyncUntilDone"/>
+    <testcase name="Operation has no error" time="0.003" classname="03MirrorSyncNeedsGithubComGetOperationPollSyncUntilDone"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / GET repository - chi is ready (200)" id="31dc9cda-2a13-4ff4-a058-4ee5d2602a42" timestamp="2026-12-17T05:43:25.779Z" tests="5" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 200" time="0.003" classname="03MirrorSyncNeedsGithubComGetRepositoryChiIsReady200"/>
+    <testcase name="Response is JSON" time="0.003" classname="03MirrorSyncNeedsGithubComGetRepositoryChiIsReady200"/>
+    <testcase name="status ready" time="0.003" classname="03MirrorSyncNeedsGithubComGetRepositoryChiIsReady200"/>
+    <testcase name="cached_commit is a full SHA" time="0.003" classname="03MirrorSyncNeedsGithubComGetRepositoryChiIsReady200"/>
+    <testcase name="last_synced_at set" time="0.003" classname="03MirrorSyncNeedsGithubComGetRepositoryChiIsReady200"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / GET repository refs (200)" id="a92ace87-42b3-418b-8f1b-c6ea2a70d905" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.028">
+    <testcase name="Status is 200" time="0.028" classname="03MirrorSyncNeedsGithubComGetRepositoryRefs200"/>
+    <testcase name="Response is JSON" time="0.028" classname="03MirrorSyncNeedsGithubComGetRepositoryRefs200"/>
+    <testcase name="default branch ref present and pinned" time="0.028" classname="03MirrorSyncNeedsGithubComGetRepositoryRefs200"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / GET repository commits (200)" id="4a770314-8421-4ff8-a63a-8615b854a2d5" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.053">
+    <testcase name="Status is 200" time="0.053" classname="03MirrorSyncNeedsGithubComGetRepositoryCommits200"/>
+    <testcase name="Response is JSON" time="0.053" classname="03MirrorSyncNeedsGithubComGetRepositoryCommits200"/>
+    <testcase name="commits listed with full SHAs" time="0.053" classname="03MirrorSyncNeedsGithubComGetRepositoryCommits200"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / GET repository cache (200)" id="436eb4e0-f242-4954-aa48-40b327359552" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="03MirrorSyncNeedsGithubComGetRepositoryCache200"/>
+    <testcase name="Response is JSON" time="0.002" classname="03MirrorSyncNeedsGithubComGetRepositoryCache200"/>
+    <testcase name="mirror ready with measured object count" time="0.002" classname="03MirrorSyncNeedsGithubComGetRepositoryCache200"/>
+  </testsuite>
+  <testsuite name="03 Mirror sync (needs github.com) / GET cache - node summary (200)" id="a1e44ef1-c8f0-4058-b319-47127c03b768" timestamp="2026-12-17T05:43:25.779Z" tests="5" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="03MirrorSyncNeedsGithubComGetCacheNodeSummary200"/>
+    <testcase name="Response is JSON" time="0.002" classname="03MirrorSyncNeedsGithubComGetCacheNodeSummary200"/>
+    <testcase name="single node is node-a" time="0.002" classname="03MirrorSyncNeedsGithubComGetCacheNodeSummary200"/>
+    <testcase name="used_bytes is a measurement or null, never invented" time="0.002" classname="03MirrorSyncNeedsGithubComGetCacheNodeSummary200"/>
+    <testcase name="Unmeasured hit/miss counts are null, never zero" time="0.002" classname="03MirrorSyncNeedsGithubComGetCacheNodeSummary200"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / POST workspace - branch name instead of SHA (400)" id="79eaaef4-85b1-4a35-859c-04a9cfebf1f0" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="04WorkspacesPostWorkspaceBranchNameInsteadOfSha400"/>
+    <testcase name="Error envelope carries code invalid_commit_sha" time="0.001" classname="04WorkspacesPostWorkspaceBranchNameInsteadOfSha400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="04WorkspacesPostWorkspaceBranchNameInsteadOfSha400"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / POST workspace - short SHA (400)" id="82e50c94-76d0-4bfa-b32c-2864f6145480" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="04WorkspacesPostWorkspaceShortSha400"/>
+    <testcase name="Error envelope carries code invalid_commit_sha" time="0.002" classname="04WorkspacesPostWorkspaceShortSha400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="04WorkspacesPostWorkspaceShortSha400"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / POST workspace - missing name (400)" id="3e6712e8-ffb2-438d-adaa-c4ed8d4c67cb" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="04WorkspacesPostWorkspaceMissingName400"/>
+    <testcase name="Error envelope carries code invalid_repository_name" time="0.001" classname="04WorkspacesPostWorkspaceMissingName400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="04WorkspacesPostWorkspaceMissingName400"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / POST workspace - credentials field (400)" id="44467879-2f63-44a7-aa69-b47274283d26" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="04WorkspacesPostWorkspaceCredentialsField400"/>
+    <testcase name="Error envelope carries code credentials_not_accepted" time="0.002" classname="04WorkspacesPostWorkspaceCredentialsField400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="04WorkspacesPostWorkspaceCredentialsField400"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / POST workspace - unknown field (400)" id="38ed0cbe-58b1-4585-a86c-b03acd5472da" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="04WorkspacesPostWorkspaceUnknownField400"/>
+    <testcase name="Error envelope carries code unknown_field" time="0.001" classname="04WorkspacesPostWorkspaceUnknownField400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="04WorkspacesPostWorkspaceUnknownField400"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / POST workspace - unknown repository (404)" id="f26984ba-657c-4b9d-a8e0-fb60fa009c8a" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="04WorkspacesPostWorkspaceUnknownRepository404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="04WorkspacesPostWorkspaceUnknownRepository404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="04WorkspacesPostWorkspaceUnknownRepository404"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / POST workspace - commit not in mirror (409)" id="73379a4d-baba-4cbd-ad50-17ef736b2d58" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.019">
+    <testcase name="Status is 409" time="0.019" classname="04WorkspacesPostWorkspaceCommitNotInMirror409"/>
+    <testcase name="Error envelope carries code cache_not_ready" time="0.019" classname="04WorkspacesPostWorkspaceCommitNotInMirror409"/>
+    <testcase name="Correlation header matches body" time="0.019" classname="04WorkspacesPostWorkspaceCommitNotInMirror409"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / POST workspace - provision (202)" id="e9c1c97c-642b-4dce-a54b-0954f8831b00" timestamp="2026-12-17T05:43:25.779Z" tests="4" failures="0" errors="0" time="0.022">
+    <testcase name="Status is 202" time="0.022" classname="04WorkspacesPostWorkspaceProvision202"/>
+    <testcase name="Response is JSON" time="0.022" classname="04WorkspacesPostWorkspaceProvision202"/>
+    <testcase name="provision operation running" time="0.022" classname="04WorkspacesPostWorkspaceProvision202"/>
+    <testcase name="workspace and operation ids returned" time="0.022" classname="04WorkspacesPostWorkspaceProvision202"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / GET operation - poll provision until done" id="6698aa65-2b85-493c-ac7e-44f64fcb5331" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="04WorkspacesGetOperationPollProvisionUntilDone"/>
+    <testcase name="Operation succeeded" time="0.002" classname="04WorkspacesGetOperationPollProvisionUntilDone"/>
+    <testcase name="Operation has no error" time="0.002" classname="04WorkspacesGetOperationPollProvisionUntilDone"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / GET operation - provision record (200)" id="020ff538-d674-4e11-9533-623a722a9be0" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 200" time="0.001" classname="04WorkspacesGetOperationProvisionRecord200"/>
+    <testcase name="Response is JSON" time="0.001" classname="04WorkspacesGetOperationProvisionRecord200"/>
+    <testcase name="typed workspace_provision for this workspace" time="0.001" classname="04WorkspacesGetOperationProvisionRecord200"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / GET workspace - ready at pinned commit (200)" id="9c25669e-b738-43a5-9b38-75e7144f9980" timestamp="2026-12-17T05:43:25.779Z" tests="6" failures="0" errors="0" time="0.008">
+    <testcase name="Status is 200" time="0.008" classname="04WorkspacesGetWorkspaceReadyAtPinnedCommit200"/>
+    <testcase name="Response is JSON" time="0.008" classname="04WorkspacesGetWorkspaceReadyAtPinnedCommit200"/>
+    <testcase name="status ready" time="0.008" classname="04WorkspacesGetWorkspaceReadyAtPinnedCommit200"/>
+    <testcase name="HEAD equals pinned base commit" time="0.008" classname="04WorkspacesGetWorkspaceReadyAtPinnedCommit200"/>
+    <testcase name="holds a cache lease" time="0.008" classname="04WorkspacesGetWorkspaceReadyAtPinnedCommit200"/>
+    <testcase name="no host paths leak" time="0.008" classname="04WorkspacesGetWorkspaceReadyAtPinnedCommit200"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / GET workspaces - list (200)" id="ac39e17a-e6c2-4a54-ace7-e35c3da78013" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.009">
+    <testcase name="Status is 200" time="0.009" classname="04WorkspacesGetWorkspacesList200"/>
+    <testcase name="Response is JSON" time="0.009" classname="04WorkspacesGetWorkspacesList200"/>
+    <testcase name="Page envelope shape" time="0.009" classname="04WorkspacesGetWorkspacesList200"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / GET workspace - unknown id (404)" id="f0742042-e933-43e8-918e-c0984f74311f" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="04WorkspacesGetWorkspaceUnknownId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="04WorkspacesGetWorkspaceUnknownId404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="04WorkspacesGetWorkspaceUnknownId404"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / DELETE workspace - unknown id (404)" id="7f1e8dfd-4bdb-4239-9ac1-6d8b161a3c56" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 404" time="0.003" classname="04WorkspacesDeleteWorkspaceUnknownId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.003" classname="04WorkspacesDeleteWorkspaceUnknownId404"/>
+    <testcase name="Correlation header matches body" time="0.003" classname="04WorkspacesDeleteWorkspaceUnknownId404"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / DELETE workspace - destroy (202)" id="34d33b0a-1e58-4a41-a010-be7cab4fb715" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Status is 202" time="0.005" classname="04WorkspacesDeleteWorkspaceDestroy202"/>
+    <testcase name="Response is JSON" time="0.005" classname="04WorkspacesDeleteWorkspaceDestroy202"/>
+    <testcase name="destroy operation started" time="0.005" classname="04WorkspacesDeleteWorkspaceDestroy202"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / GET operation - poll destroy until done" id="663b8727-4f9b-45b8-95bd-e0ff32d35a35" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="04WorkspacesGetOperationPollDestroyUntilDone"/>
+    <testcase name="Operation succeeded" time="0.002" classname="04WorkspacesGetOperationPollDestroyUntilDone"/>
+    <testcase name="Operation has no error" time="0.002" classname="04WorkspacesGetOperationPollDestroyUntilDone"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / GET workspace - destroyed and lease released (200)" id="d6ca3d2d-da22-44cc-ab1c-7545b8b573e6" timestamp="2026-12-17T05:43:25.779Z" tests="5" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 200" time="0.003" classname="04WorkspacesGetWorkspaceDestroyedAndLeaseReleased200"/>
+    <testcase name="Response is JSON" time="0.003" classname="04WorkspacesGetWorkspaceDestroyedAndLeaseReleased200"/>
+    <testcase name="status destroyed" time="0.003" classname="04WorkspacesGetWorkspaceDestroyedAndLeaseReleased200"/>
+    <testcase name="destroyed_at set" time="0.003" classname="04WorkspacesGetWorkspaceDestroyedAndLeaseReleased200"/>
+    <testcase name="lease released" time="0.003" classname="04WorkspacesGetWorkspaceDestroyedAndLeaseReleased200"/>
+  </testsuite>
+  <testsuite name="04 Workspaces / GET operation - unknown id (404)" id="4e3381e5-8551-4928-b2e5-9bfc9e6704b8" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="04WorkspacesGetOperationUnknownId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="04WorkspacesGetOperationUnknownId404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="04WorkspacesGetOperationUnknownId404"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST dataset - create (201)" id="5a69fcc2-a29f-4424-a55f-7d1cdc3aaeb8" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.004">
+    <testcase name="Status is 201" time="0.004" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetCreate201"/>
+    <testcase name="Response is JSON" time="0.004" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetCreate201"/>
+    <testcase name="dataset stored" time="0.004" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetCreate201"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST dataset - duplicate id (409)" id="83e28ca3-cab9-44b5-80c5-906fbebfabb3" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 409" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetDuplicateId409"/>
+    <testcase name="Error envelope carries code resource_already_exists" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetDuplicateId409"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetDuplicateId409"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST dataset - unknown repository (404)" id="0c4262cb-93b2-46f5-b58d-6cc910b28ba0" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 404" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetUnknownRepository404"/>
+    <testcase name="Error envelope carries code not_found" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetUnknownRepository404"/>
+    <testcase name="Correlation header matches body" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetUnknownRepository404"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST dataset - commit_sha not accepted (400)" id="7fa7c794-9677-4097-8845-66b47c0afc4d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetCommitShaNotAccepted400"/>
+    <testcase name="Error envelope carries code invalid_commit_sha" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetCommitShaNotAccepted400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetCommitShaNotAccepted400"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST dataset - bad name (400)" id="a8274da1-3760-4f6f-af5b-b8c93031ea8f" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetBadName400"/>
+    <testcase name="Error envelope carries code invalid_request_body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetBadName400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostDatasetBadName400"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / GET datasets - list (200)" id="4e60c809-85fb-4d32-be40-e30e43c16de0" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetsList200"/>
+    <testcase name="Response is JSON" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetsList200"/>
+    <testcase name="Page envelope shape" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetsList200"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / GET dataset - by id (200)" id="8a63b431-ecf3-4e73-914b-6cb9c5e222a8" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 200" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetById200"/>
+    <testcase name="Response is JSON" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetById200"/>
+    <testcase name="same dataset" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetById200"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / GET dataset - unknown id (404)" id="5e8c521e-17ca-43cb-a24a-0d1a528254fa" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetUnknownId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetUnknownId404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetDatasetUnknownId404"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST configuration - demonstration (201)" id="9778ca51-bf28-4796-8c74-ddc6b2e67e30" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.006">
+    <testcase name="Status is 201" time="0.006" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationDemonstration201"/>
+    <testcase name="Response is JSON" time="0.006" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationDemonstration201"/>
+    <testcase name="configuration stored as sent" time="0.006" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationDemonstration201"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST configuration - duplicate id (409)" id="5e116aea-04f2-4f99-a7f0-306d69e74f22" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 409" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationDuplicateId409"/>
+    <testcase name="Error envelope carries code resource_already_exists" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationDuplicateId409"/>
+    <testcase name="Correlation header matches body" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationDuplicateId409"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST configuration - unknown dataset (404)" id="e2688b24-dc68-4e74-993e-e594e83ab7cf" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 404" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownDataset404"/>
+    <testcase name="Error envelope carries code not_found" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownDataset404"/>
+    <testcase name="Correlation header matches body" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownDataset404"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST configuration - research without protocol (400)" id="855ecb87-f52a-4e0d-9fea-41cf61b537c4" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationResearchWithoutProtocol400"/>
+    <testcase name="Error envelope carries code invalid_request_body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationResearchWithoutProtocol400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationResearchWithoutProtocol400"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST configuration - unknown arm (400)" id="8be4aef5-1999-49a6-b171-63e847603afe" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownArm400"/>
+    <testcase name="Error envelope carries code invalid_request_body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownArm400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownArm400"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / POST configuration - unknown field (400)" id="da4dc5d7-eafe-4b44-b802-78fdedbaf053" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownField400"/>
+    <testcase name="Error envelope carries code unknown_field" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownField400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsPostConfigurationUnknownField400"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / GET configurations - list (200)" id="76dbadb9-106a-43b7-96a1-5078058bbf9b" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.005">
+    <testcase name="Status is 200" time="0.005" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationsList200"/>
+    <testcase name="Response is JSON" time="0.005" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationsList200"/>
+    <testcase name="Page envelope shape" time="0.005" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationsList200"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / GET configuration - by id (200)" id="a3af2cdd-a0fe-40c5-b28e-3dd0c0056196" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 200" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationById200"/>
+    <testcase name="Response is JSON" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationById200"/>
+    <testcase name="same configuration" time="0.003" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationById200"/>
+  </testsuite>
+  <testsuite name="05 Datasets and benchmark configurations / GET configuration - unknown id (404)" id="757718e9-edbc-4c14-9036-dc914d48cdcc" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationUnknownId404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationUnknownId404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="05DatasetsAndBenchmarkConfigurationsGetConfigurationUnknownId404"/>
+  </testsuite>
+  <testsuite name="06 Benchmarks (negative only: a real run takes minutes) / POST benchmark - empty body (400)" id="031ceac7-f378-4c43-b6bc-4655a12461ff" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 400" time="0.001" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkEmptyBody400"/>
+    <testcase name="Error envelope carries code invalid_request_body" time="0.001" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkEmptyBody400"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkEmptyBody400"/>
+  </testsuite>
+  <testsuite name="06 Benchmarks (negative only: a real run takes minutes) / POST benchmark - malformed JSON (400)" id="bb161fce-f775-4d90-953c-88ff1483f48d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 400" time="0.002" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkMalformedJson400"/>
+    <testcase name="Error envelope carries code invalid_request_body" time="0.002" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkMalformedJson400"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkMalformedJson400"/>
+  </testsuite>
+  <testsuite name="06 Benchmarks (negative only: a real run takes minutes) / GET benchmark - unknown run (404)" id="e49d4c24-87bf-48ba-810a-db64f104ed7b" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.003">
+    <testcase name="Status is 404" time="0.003" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesGetBenchmarkUnknownRun404"/>
+    <testcase name="Error envelope carries code not_found" time="0.003" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesGetBenchmarkUnknownRun404"/>
+    <testcase name="Correlation header matches body" time="0.003" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesGetBenchmarkUnknownRun404"/>
+  </testsuite>
+  <testsuite name="06 Benchmarks (negative only: a real run takes minutes) / GET benchmark trials - unknown run (404)" id="fc5268fa-f119-414a-a0d5-09cd6e43ae0d" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesGetBenchmarkTrialsUnknownRun404"/>
+    <testcase name="Error envelope carries code not_found" time="0.002" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesGetBenchmarkTrialsUnknownRun404"/>
+    <testcase name="Correlation header matches body" time="0.002" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesGetBenchmarkTrialsUnknownRun404"/>
+  </testsuite>
+  <testsuite name="06 Benchmarks (negative only: a real run takes minutes) / POST benchmark trial - unknown run, no token (404)" id="df0751dc-9dd3-48ab-8ad6-3fd4a758510c" timestamp="2026-12-17T05:43:25.779Z" tests="3" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 404" time="0.001" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkTrialUnknownRunNoToken404"/>
+    <testcase name="Error envelope carries code not_found" time="0.001" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkTrialUnknownRunNoToken404"/>
+    <testcase name="Correlation header matches body" time="0.001" classname="06BenchmarksNegativeOnlyARealRunTakesMinutesPostBenchmarkTrialUnknownRunNoToken404"/>
+  </testsuite>
+  <testsuite name="07 Routing / GET unknown route (404)" id="c04b4132-4a62-4eeb-af12-fee0f924b369" timestamp="2026-12-17T05:43:25.779Z" tests="1" failures="0" errors="0" time="0.002">
+    <testcase name="Status is 404" time="0.002" classname="07RoutingGetUnknownRoute404"/>
+  </testsuite>
+  <testsuite name="07 Routing / PUT repositories - method not allowed (405)" id="76b26db6-3642-4a04-b1dc-7a3ece23826b" timestamp="2026-12-17T05:43:25.779Z" tests="2" failures="0" errors="0" time="0.001">
+    <testcase name="Status is 405" time="0.001" classname="07RoutingPutRepositoriesMethodNotAllowed405"/>
+    <testcase name="Allow header lists GET and POST" time="0.001" classname="07RoutingPutRepositoriesMethodNotAllowed405"/>
+  </testsuite>
+</testsuites>

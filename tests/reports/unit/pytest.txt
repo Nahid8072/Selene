@@ -1,0 +1,23 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/user/Selene/tests
+configfile: pytest.ini
+plugins: html-4.2.0, metadata-3.1.1, cov-7.1.0
+collected 22 items
+
+unit/test_harness.py .....................                               [ 95%]
+. .                                                                      [100%]
+
+-- generated xml file: /home/user/Selene/tests/reports/unit/pytest-junit.xml ---
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+
+Name                                                   Stmts   Miss Branch BrPart  Cover   Missing
+--------------------------------------------------------------------------------------------------
+/home/user/Selene/tools/benchmark_harness/harness.py      90      1     24      1    98%   153
+--------------------------------------------------------------------------------------------------
+TOTAL                                                     90      1     24      1    98%
+Coverage HTML written to dir reports/unit/python-coverage-html
+Coverage XML written to file reports/unit/python-coverage.xml
+- Generated html report: file:///home/user/Selene/tests/reports/unit/pytest-report.html -
+============================== 22 passed in 1.59s ==============================
