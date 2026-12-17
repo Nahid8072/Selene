@@ -1,0 +1,14 @@
+$kind: http-request
+name: GET /healthz - process is up
+url: "{{baseUrl}}/healthz"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      pm.test("status is up", () => pm.expect(pm.response.json().status).to.eql("up"));
+      pm.test("correlation_id present", () => pm.expect(pm.response.json().correlation_id).to.match(/^[0-9a-f]{32}$/));
+    language: text/javascript
+order: 1000

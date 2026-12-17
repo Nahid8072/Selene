@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/workspaces/{{wsId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      const b = pm.response.json();
+      pm.test("status destroyed", () => pm.expect(b.status).to.eql("destroyed"));
+      pm.test("destroyed_at set", () => pm.expect(b.destroyed_at).to.be.a("string"));
+      pm.test("lease released", () => pm.expect(b.cache_lease_id).to.be.null);
+    language: text/javascript
+order: 17000

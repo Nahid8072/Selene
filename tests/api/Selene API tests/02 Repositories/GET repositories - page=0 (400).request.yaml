@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/repositories?page=0"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 400", () => pm.response.to.have.status(400));
+      pm.test("Error envelope carries code page_out_of_range", () => {
+          const e = pm.response.json().error;
+          pm.expect(e.code).to.eql("page_out_of_range");
+          pm.expect(e.message).to.be.a("string");
+          pm.expect(e.correlation_id).to.match(/^[0-9a-f]{32}$/);
+      });
+      pm.test("Correlation header matches body", () => {
+          pm.expect(pm.response.headers.get("X-Correlation-ID") || pm.response.json().error.correlation_id).to.eql(pm.response.json().error.correlation_id);
+      });
+    language: text/javascript
+order: 13000

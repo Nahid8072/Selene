@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/benchmark-configurations/cfg_pm_{{runId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      pm.test("same configuration", () => pm.expect(pm.response.json().dataset_id).to.eql("repo_pm_" + pm.collectionVariables.get("runId")));
+    language: text/javascript
+order: 16000
