@@ -1,0 +1,16 @@
+	selene/cmd/selene		coverage: 0.0% of statements
+ok  	selene/internal/app	0.328s	coverage: 71.4% of statements
+ok  	selene/internal/benchmark	1.511s	coverage: 27.6% of statements
+ok  	selene/internal/config	0.004s	coverage: 88.2% of statements
+ok  	selene/internal/db	0.047s	coverage: 61.8% of statements
+ok  	selene/internal/dblock	0.234s	coverage: 84.8% of statements
+ok  	selene/internal/dbver	0.003s	coverage: 100.0% of statements
+ok  	selene/internal/gittransport	0.355s	coverage: 67.9% of statements
+ok  	selene/internal/httpapi	0.746s	coverage: 57.2% of statements
+ok  	selene/internal/idpath	0.006s	coverage: 84.8% of statements
+ok  	selene/internal/listen	0.004s	coverage: 100.0% of statements
+ok  	selene/internal/refresh	1.691s	coverage: 48.7% of statements
+ok  	selene/internal/register	0.139s	coverage: 72.4% of statements
+ok  	selene/internal/registry	0.008s	coverage: 63.0% of statements
+ok  	selene/internal/remoteurl	0.005s	coverage: 85.0% of statements
+ok  	selene/internal/workspace	1.950s	coverage: 62.3% of statements

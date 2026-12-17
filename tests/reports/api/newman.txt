@@ -1,0 +1,487 @@
+newman
+
+Selene API tests
+
+❏ 01 Health and security
+↳ GET /healthz - process is up
+  GET http://127.0.0.1:8080/healthz [200 OK, 228B, 19ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  status is up
+  ✓  correlation_id present
+
+↳ GET /readyz - database ready
+  GET http://127.0.0.1:8080/readyz [200 OK, 323B, 2ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  status is ready
+  ✓  database check is up
+
+↳ GET /api/v1/security - enforcement deferred
+  GET http://127.0.0.1:8080/api/v1/security [200 OK, 360B, 1ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  IAM is not enforced in v1
+
+❏ 02 Repositories
+↳ POST repository - register (201)
+  POST http://127.0.0.1:8080/api/v1/repositories [201 Created, 545B, 8ms]
+  ✓  Status is 201
+  ✓  Response is JSON
+  ✓  Row echoes request
+  ✓  New repository is registered with no cached commit
+  ✓  id is a UUID
+
+↳ POST repository - duplicate remote (409)
+  POST http://127.0.0.1:8080/api/v1/repositories [409 Conflict, 312B, 6ms]
+  ✓  Status is 409
+  ✓  Error envelope carries code repository_already_registered
+  ✓  Correlation header matches body
+
+↳ POST repository - missing default_branch (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 301B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_default_branch
+  ✓  Correlation header matches body
+
+↳ POST repository - invalid default_branch (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 301B, 4ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_default_branch
+  ✓  Correlation header matches body
+
+↳ POST repository - empty name (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 303B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_repository_name
+  ✓  Correlation header matches body
+
+↳ POST repository - http scheme (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 293B, 5ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code unsupported_scheme
+  ✓  Correlation header matches body
+
+↳ POST repository - credentials in URL (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 305B, 3ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code credentials_not_accepted
+  ✓  Correlation header matches body
+  ✓  Secret is not echoed
+
+↳ POST repository - access_token field (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 305B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code credentials_not_accepted
+  ✓  Correlation header matches body
+
+↳ POST repository - loopback remote (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 303B, 4ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code remote_address_rejected
+  ✓  Correlation header matches body
+
+↳ POST repository - unknown field (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 283B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code unknown_field
+  ✓  Correlation header matches body
+
+↳ POST repository - malformed JSON (400)
+  POST http://127.0.0.1:8080/api/v1/repositories [400 Bad Request, 297B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_request_body
+  ✓  Correlation header matches body
+
+↳ GET repositories - list (200)
+  GET http://127.0.0.1:8080/api/v1/repositories [200 OK, 7.92kB, 2ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  Page envelope shape
+  ✓  Registered repository is listed
+
+↳ GET repositories - page=0 (400)
+  GET http://127.0.0.1:8080/api/v1/repositories?page=0 [400 Bad Request, 291B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code page_out_of_range
+  ✓  Correlation header matches body
+
+↳ GET repositories - page_size=101 (400)
+  GET http://127.0.0.1:8080/api/v1/repositories?page_size=101 [400 Bad Request, 291B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code page_out_of_range
+  ✓  Correlation header matches body
+
+↳ GET repositories - page past the end (400)
+  GET http://127.0.0.1:8080/api/v1/repositories?page=99999 [400 Bad Request, 291B, 4ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code page_out_of_range
+  ✓  Correlation header matches body
+
+↳ GET repository - by id (200)
+  GET http://127.0.0.1:8080/api/v1/repositories/90238dd4-8c1e-4d6f-b1f5-d3c7e8e2d837 [200 OK, 540B, 2ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  Same repository
+  ✓  Remote URL stored as given
+
+↳ GET repository - unknown id (404)
+  GET http://127.0.0.1:8080/api/v1/repositories/00000000-0000-4000-8000-000000000000 [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ GET repository - malformed id (404)
+  GET http://127.0.0.1:8080/api/v1/repositories/not-a-uuid [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ GET repository refs - unknown id (404)
+  GET http://127.0.0.1:8080/api/v1/repositories/00000000-0000-4000-8000-000000000000/refs [404 Not Found, 273B, 1ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ POST repository sync - unknown id (404)
+  POST http://127.0.0.1:8080/api/v1/repositories/00000000-0000-4000-8000-000000000000/sync [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+❏ 03 Mirror sync (needs github.com)
+↳ POST repository - register chi (201 or 409)
+  POST http://127.0.0.1:8080/api/v1/repositories [409 Conflict, 312B, 6ms]
+  ✓  Registered now or already
+
+↳ GET repositories - find chi id (200)
+  GET http://127.0.0.1:8080/api/v1/repositories?page_size=100 [200 OK, 19.37kB, 3ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  chi is listed exactly once
+
+↳ POST repository sync - start (202)
+  POST http://127.0.0.1:8080/api/v1/repositories/2878fcd5-616b-4569-85de-ff0cea6a4ac7/sync [202 Accepted, 294B, 4ms]
+  ✓  Status is 202
+  ✓  Response is JSON
+  ✓  Operation is running
+  ✓  operation_id returned
+
+↳ GET operation - poll sync until done
+  GET http://127.0.0.1:8080/api/v1/operations/19c0fa9f-bcf8-4021-9505-1c2875125254 [200 OK, 419B, 3ms]
+  ✓  Status is 200
+  ✓  Operation succeeded
+  ✓  Operation has no error
+
+↳ GET repository - chi is ready (200)
+  GET http://127.0.0.1:8080/api/v1/repositories/2878fcd5-616b-4569-85de-ff0cea6a4ac7 [200 OK, 575B, 3ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  status ready
+  ✓  cached_commit is a full SHA
+  ✓  last_synced_at set
+
+↳ GET repository refs (200)
+  GET http://127.0.0.1:8080/api/v1/repositories/2878fcd5-616b-4569-85de-ff0cea6a4ac7/refs [200 OK, 1.95kB, 28ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  default branch ref present and pinned
+
+↳ GET repository commits (200)
+  GET http://127.0.0.1:8080/api/v1/repositories/2878fcd5-616b-4569-85de-ff0cea6a4ac7/commits [200 OK, 4.42kB, 53ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  commits listed with full SHAs
+
+↳ GET repository cache (200)
+  GET http://127.0.0.1:8080/api/v1/repositories/2878fcd5-616b-4569-85de-ff0cea6a4ac7/cache [200 OK, 545B, 2ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  mirror ready with measured object count
+
+↳ GET cache - node summary (200)
+  GET http://127.0.0.1:8080/api/v1/cache [200 OK, 390B, 2ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  single node is node-a
+  ✓  used_bytes is a measurement or null, never invented
+  ✓  Unmeasured hit/miss counts are null, never zero
+
+❏ 04 Workspaces
+↳ POST workspace - branch name instead of SHA (400)
+  POST http://127.0.0.1:8080/api/v1/workspaces [400 Bad Request, 293B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_commit_sha
+  ✓  Correlation header matches body
+
+↳ POST workspace - short SHA (400)
+  POST http://127.0.0.1:8080/api/v1/workspaces [400 Bad Request, 293B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_commit_sha
+  ✓  Correlation header matches body
+
+↳ POST workspace - missing name (400)
+  POST http://127.0.0.1:8080/api/v1/workspaces [400 Bad Request, 303B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_repository_name
+  ✓  Correlation header matches body
+
+↳ POST workspace - credentials field (400)
+  POST http://127.0.0.1:8080/api/v1/workspaces [400 Bad Request, 305B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code credentials_not_accepted
+  ✓  Correlation header matches body
+
+↳ POST workspace - unknown field (400)
+  POST http://127.0.0.1:8080/api/v1/workspaces [400 Bad Request, 283B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code unknown_field
+  ✓  Correlation header matches body
+
+↳ POST workspace - unknown repository (404)
+  POST http://127.0.0.1:8080/api/v1/workspaces [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ POST workspace - commit not in mirror (409)
+  POST http://127.0.0.1:8080/api/v1/workspaces [409 Conflict, 284B, 19ms]
+  ✓  Status is 409
+  ✓  Error envelope carries code cache_not_ready
+  ✓  Correlation header matches body
+
+↳ POST workspace - provision (202)
+  POST http://127.0.0.1:8080/api/v1/workspaces [202 Accepted, 348B, 22ms]
+  ✓  Status is 202
+  ✓  Response is JSON
+  ✓  provision operation running
+  ✓  workspace and operation ids returned
+
+↳ GET operation - poll provision until done
+  GET http://127.0.0.1:8080/api/v1/operations/f9769094-c7a6-47d4-a9f5-6ed25aaec63b [200 OK, 457B, 2ms]
+  ✓  Status is 200
+  ✓  Operation succeeded
+  ✓  Operation has no error
+
+↳ GET operation - provision record (200)
+  GET http://127.0.0.1:8080/api/v1/operations/f9769094-c7a6-47d4-a9f5-6ed25aaec63b [200 OK, 457B, 1ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  typed workspace_provision for this workspace
+
+↳ GET workspace - ready at pinned commit (200)
+  GET http://127.0.0.1:8080/api/v1/workspaces/64eba3e1-7884-4652-bda7-d62d95bedc25 [200 OK, 808B, 8ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  status ready
+  ✓  HEAD equals pinned base commit
+  ✓  holds a cache lease
+  ✓  no host paths leak
+
+↳ GET workspaces - list (200)
+  GET http://127.0.0.1:8080/api/v1/workspaces [200 OK, 12.23kB, 9ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  Page envelope shape
+
+↳ GET workspace - unknown id (404)
+  GET http://127.0.0.1:8080/api/v1/workspaces/00000000-0000-4000-8000-000000000000 [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ DELETE workspace - unknown id (404)
+  DELETE http://127.0.0.1:8080/api/v1/workspaces/00000000-0000-4000-8000-000000000000 [404 Not Found, 273B, 3ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ DELETE workspace - destroy (202)
+  DELETE http://127.0.0.1:8080/api/v1/workspaces/64eba3e1-7884-4652-bda7-d62d95bedc25 [202 Accepted, 348B, 5ms]
+  ✓  Status is 202
+  ✓  Response is JSON
+  ✓  destroy operation started
+
+↳ GET operation - poll destroy until done
+  GET http://127.0.0.1:8080/api/v1/operations/2c1fa6b6-1c6b-4fb5-8674-6b2a1dada8ae [200 OK, 455B, 2ms]
+  ✓  Status is 200
+  ✓  Operation succeeded
+  ✓  Operation has no error
+
+↳ GET workspace - destroyed and lease released (200)
+  GET http://127.0.0.1:8080/api/v1/workspaces/64eba3e1-7884-4652-bda7-d62d95bedc25 [200 OK, 765B, 3ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  status destroyed
+  ✓  destroyed_at set
+  ✓  lease released
+
+↳ GET operation - unknown id (404)
+  GET http://127.0.0.1:8080/api/v1/operations/00000000-0000-4000-8000-000000000000 [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+❏ 05 Datasets and benchmark configurations
+↳ POST dataset - create (201)
+  POST http://127.0.0.1:8080/api/v1/datasets [201 Created, 382B, 4ms]
+  ✓  Status is 201
+  ✓  Response is JSON
+  ✓  dataset stored
+
+↳ POST dataset - duplicate id (409)
+  POST http://127.0.0.1:8080/api/v1/datasets [409 Conflict, 300B, 2ms]
+  ✓  Status is 409
+  ✓  Error envelope carries code resource_already_exists
+  ✓  Correlation header matches body
+
+↳ POST dataset - unknown repository (404)
+  POST http://127.0.0.1:8080/api/v1/datasets [404 Not Found, 273B, 3ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ POST dataset - commit_sha not accepted (400)
+  POST http://127.0.0.1:8080/api/v1/datasets [400 Bad Request, 293B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_commit_sha
+  ✓  Correlation header matches body
+
+↳ POST dataset - bad name (400)
+  POST http://127.0.0.1:8080/api/v1/datasets [400 Bad Request, 297B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_request_body
+  ✓  Correlation header matches body
+
+↳ GET datasets - list (200)
+  GET http://127.0.0.1:8080/api/v1/datasets [200 OK, 2.26kB, 2ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  Page envelope shape
+
+↳ GET dataset - by id (200)
+  GET http://127.0.0.1:8080/api/v1/datasets/repo_pm_mxr4vkv0 [200 OK, 377B, 2ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  same dataset
+
+↳ GET dataset - unknown id (404)
+  GET http://127.0.0.1:8080/api/v1/datasets/no_such_dataset [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ POST configuration - demonstration (201)
+  POST http://127.0.0.1:8080/api/v1/benchmark-configurations [201 Created, 481B, 6ms]
+  ✓  Status is 201
+  ✓  Response is JSON
+  ✓  configuration stored as sent
+
+↳ POST configuration - duplicate id (409)
+  POST http://127.0.0.1:8080/api/v1/benchmark-configurations [409 Conflict, 300B, 3ms]
+  ✓  Status is 409
+  ✓  Error envelope carries code resource_already_exists
+  ✓  Correlation header matches body
+
+↳ POST configuration - unknown dataset (404)
+  POST http://127.0.0.1:8080/api/v1/benchmark-configurations [404 Not Found, 273B, 3ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ POST configuration - research without protocol (400)
+  POST http://127.0.0.1:8080/api/v1/benchmark-configurations [400 Bad Request, 297B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_request_body
+  ✓  Correlation header matches body
+
+↳ POST configuration - unknown arm (400)
+  POST http://127.0.0.1:8080/api/v1/benchmark-configurations [400 Bad Request, 297B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_request_body
+  ✓  Correlation header matches body
+
+↳ POST configuration - unknown field (400)
+  POST http://127.0.0.1:8080/api/v1/benchmark-configurations [400 Bad Request, 283B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code unknown_field
+  ✓  Correlation header matches body
+
+↳ GET configurations - list (200)
+  GET http://127.0.0.1:8080/api/v1/benchmark-configurations [200 OK, 2.63kB, 5ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  Page envelope shape
+
+↳ GET configuration - by id (200)
+  GET http://127.0.0.1:8080/api/v1/benchmark-configurations/cfg_pm_mxr4vkv0 [200 OK, 476B, 3ms]
+  ✓  Status is 200
+  ✓  Response is JSON
+  ✓  same configuration
+
+↳ GET configuration - unknown id (404)
+  GET http://127.0.0.1:8080/api/v1/benchmark-configurations/no_such_cfg [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+❏ 06 Benchmarks (negative only: a real run takes minutes)
+↳ POST benchmark - empty body (400)
+  POST http://127.0.0.1:8080/api/v1/benchmarks [400 Bad Request, 297B, 1ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_request_body
+  ✓  Correlation header matches body
+
+↳ POST benchmark - malformed JSON (400)
+  POST http://127.0.0.1:8080/api/v1/benchmarks [400 Bad Request, 297B, 2ms]
+  ✓  Status is 400
+  ✓  Error envelope carries code invalid_request_body
+  ✓  Correlation header matches body
+
+↳ GET benchmark - unknown run (404)
+  GET http://127.0.0.1:8080/api/v1/benchmarks/00000000-0000-4000-8000-000000000000 [404 Not Found, 273B, 3ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ GET benchmark trials - unknown run (404)
+  GET http://127.0.0.1:8080/api/v1/benchmarks/00000000-0000-4000-8000-000000000000/trials [404 Not Found, 273B, 2ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+↳ POST benchmark trial - unknown run, no token (404)
+  POST http://127.0.0.1:8080/api/v1/benchmarks/00000000-0000-4000-8000-000000000000/trials [404 Not Found, 273B, 1ms]
+  ✓  Status is 404
+  ✓  Error envelope carries code not_found
+  ✓  Correlation header matches body
+
+❏ 07 Routing
+↳ GET unknown route (404)
+  GET http://127.0.0.1:8080/api/v1/does-not-exist [404 Not Found, 176B, 2ms]
+  ✓  Status is 404
+
+↳ PUT repositories - method not allowed (405)
+  PUT http://127.0.0.1:8080/api/v1/repositories [405 Method Not Allowed, 209B, 1ms]
+  ✓  Status is 405
+  ✓  Allow header lists GET and POST
+
+┌─────────────────────────┬─────────────────┬─────────────────┐
+│                         │        executed │          failed │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              iterations │               1 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│                requests │              74 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│            test-scripts │              74 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│      prerequest-scripts │              77 │               0 │
+├─────────────────────────┼─────────────────┼─────────────────┤
+│              assertions │             235 │               0 │
+├─────────────────────────┴─────────────────┴─────────────────┤
+│ total run duration: 4.3s                                    │
+├─────────────────────────────────────────────────────────────┤
+│ total data received: 61.07kB (approx)                       │
+├─────────────────────────────────────────────────────────────┤
+│ average response time: 4ms [min: 1ms, max: 53ms, s.d.: 7ms] │
+└─────────────────────────────────────────────────────────────┘
