@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"unicode/utf8"
 )
 
 type manifestFile struct {
@@ -21,16 +22,30 @@ type manifest struct {
 	Files []manifestFile `json:"files"`
 }
 
+func manifestPath(path string) bool {
+	if path == "" || !utf8.ValidString(path) || strings.ContainsAny(path, "\\\x00") {
+		return false
+	}
+	for _, part := range strings.Split(path, "/") {
+		if part == "" || part == "." || part == ".." || part == ".git" {
+			return false
+		}
+	}
+	return true
+}
+
 func buildManifest(ctx context.Context, gitDir, sha string) (manifest, error) {
-	cmd := exec.CommandContext(ctx, "git", "--git-dir", gitDir, "ls-tree", "-r", sha)
+	if !fullSHA(sha) {
+		return manifest{}, errGit
+	}
+	cmd := exec.CommandContext(ctx, "git", "--git-dir", gitDir, "ls-tree", "-rz", sha)
 	cmd.Env = gitIsolated()
 	out, err := cmd.Output()
 	if err != nil {
 		return manifest{}, err
 	}
 	var files []manifestFile
-	for _, line := range strings.Split(string(out), "\n") {
-		line = strings.TrimSpace(line)
+	for _, line := range strings.Split(string(out), "\x00") {
 		if line == "" {
 			continue
 		}
@@ -43,7 +58,7 @@ func buildManifest(ctx context.Context, gitDir, sha string) (manifest, error) {
 			return manifest{}, errGit
 		}
 		mode, kind, oid := fields[0], fields[1], fields[2]
-		if kind != "blob" {
+		if kind != "blob" || !manifestPath(path) || (mode != "100644" && mode != "100755" && mode != "120000") {
 			return manifest{}, errGit
 		}
 		sum, err := blobSHA(ctx, gitDir, oid)
@@ -64,80 +79,6 @@ func blobSHA(ctx context.Context, gitDir, oid string) (string, error) {
 	}
 	sum := sha256.Sum256(out)
 	return hex.EncodeToString(sum[:]), nil
-}
-
-func verifyWorkspace(root string, want manifest) error {
-	seen := map[string]struct{}{}
-	for _, file := range want.Files {
-		if strings.Contains(file.Path, "..") || strings.HasPrefix(file.Path, "/") {
-			return errGit
-		}
-		full := root + "/" + file.Path
-		info, err := os.Lstat(full)
-		if err != nil {
-			return err
-		}
-		if info.Mode()&os.ModeSymlink != 0 {
-			if file.Mode != "120000" {
-				return errGit
-			}
-			target, err := os.Readlink(full)
-			if err != nil {
-				return err
-			}
-			sum := sha256.Sum256([]byte(target))
-			if hex.EncodeToString(sum[:]) != file.SHA256 {
-				return errGit
-			}
-		} else {
-			body, err := os.ReadFile(full)
-			if err != nil {
-				return err
-			}
-			sum := sha256.Sum256(body)
-			if hex.EncodeToString(sum[:]) != file.SHA256 {
-				return errGit
-			}
-		}
-		seen[file.Path] = struct{}{}
-	}
-	return walkMatch(root, root, seen)
-}
-
-func walkMatch(root, dir string, seen map[string]struct{}) error {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		return err
-	}
-	for _, entry := range entries {
-		name := entry.Name()
-		if name == ".git" {
-			continue
-		}
-		full := dir + "/" + name
-		rel := strings.TrimPrefix(full, root+"/")
-		info, err := os.Lstat(full)
-		if err != nil {
-			return err
-		}
-		if info.IsDir() {
-			if err := walkMatch(root, full, seen); err != nil {
-				return err
-			}
-			continue
-		}
-		if _, ok := seen[rel]; !ok {
-			return errGit
-		}
-	}
-	if dir == root && len(seen) > 0 {
-		for path := range seen {
-			if _, err := os.Lstat(root + "/" + path); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
 }
 
 func writeManifest(path string, man manifest) error {

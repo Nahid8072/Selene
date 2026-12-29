@@ -2,17 +2,29 @@ package benchmark
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func (s *Service) Recover(ctx context.Context) error {
-	if s == nil || s.Pool == nil {
+	return s.recoverProcesses(ctx, reapRecorded)
+}
+
+func (s *Service) recoverProcesses(ctx context.Context, reap func(context.Context, string) error) error {
+	if s == nil {
 		return nil
 	}
 	if s.DataDir != "" {
-		reapRecorded(s.DataDir)
-		s.repairAll(ctx)
+		if err := reap(ctx, s.DataDir); err != nil {
+			return err
+		}
+	}
+	if s.Pool == nil {
+		return nil
 	}
 	rows, err := s.Pool.Query(ctx, `
 		SELECT id FROM selene.benchmark_runs WHERE status IN ('accepted','running')`)
@@ -29,95 +41,91 @@ func (s *Service) Recover(ctx context.Context) error {
 		ids = append(ids, id)
 	}
 	for _, id := range ids {
+		if s.DataDir != "" {
+			if err := s.repairRun(ctx, id); err != nil {
+				return err
+			}
+			if err := s.recoverHarnessResult(ctx, id); err != nil {
+				return err
+			}
+		}
 		s.cleanupBenchmarkMirrors(id)
-		_ = s.finish(ctx, id, "failed", Interrupted)
+		if err := s.finish(ctx, id, "failed", Interrupted); err != nil {
+			return err
+		}
+	}
+	return rows.Err()
+}
+
+// The harness durably stages its actual worker results before HTTP submission.
+// A lost response must neither lose those results nor append them a second time.
+func (s *Service) recoverHarnessResult(ctx context.Context, runID string) error {
+	body, err := os.ReadFile(filepath.Join(runtimeDir(s.DataDir, runID), "pending-result.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	token, err := os.ReadFile(filepath.Join(runtimeDir(s.DataDir, runID), "token"))
+	if err != nil {
+		return err
+	}
+	_, apiErr := s.Ingest(ctx, runID, string(token), body)
+	if apiErr != nil && apiErr.Code != ResourceAlreadyExists {
+		return errGit
 	}
 	return nil
 }
 
-func (s *Service) repairAll(ctx context.Context) {
-	root := filepath.Join(s.DataDir, "benchmark-runtime")
-	entries, err := os.ReadDir(root)
-	if err != nil {
-		return
-	}
-	for _, entry := range entries {
-		_ = s.repairRun(ctx, entry.Name())
-	}
-}
-
 func (s *Service) repairRun(ctx context.Context, runID string) error {
-	action, meta, err := repairBatch(artifactDir(s.DataDir, runID), runtimeDir(s.DataDir, runID))
-	if err != nil || action == "none" || action == "pending" {
+	runtime := runtimeDir(s.DataDir, runID)
+	raw, err := os.ReadFile(filepath.Join(runtime, "staged-meta.json"))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
 		return err
+	}
+	var meta stageMeta
+	if json.Unmarshal(raw, &meta) != nil || (meta.Arm != "selene" && meta.Arm != "standard_git" && meta.Arm != "optimized_git") ||
+		(meta.Cache != "cold" && meta.Cache != "warm") || meta.Concurrency < 1 || meta.Concurrency > 100 || meta.Repetition < 1 {
+		return errGit
 	}
 	item := cell{Arm: meta.Arm, Cache: meta.Cache, Concurrency: int32(meta.Concurrency), Repetition: int32(meta.Repetition)}
 	var exists bool
-	_ = s.Pool.QueryRow(ctx, `
+	err = s.Pool.QueryRow(ctx, `
 		SELECT true FROM selene.benchmark_trials
 		WHERE run_id=$1 AND arm=$2 AND cache_state=$3 AND concurrency=$4 AND repetition=$5`,
 		runID, item.Arm, item.Cache, item.Concurrency, item.Repetition).Scan(&exists)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return err
+	}
 	if exists {
-		_ = os.Remove(filepath.Join(runtimeDir(s.DataDir, runID), "staged-batch"))
-		_ = os.Remove(filepath.Join(runtimeDir(s.DataDir, runID), "staged-meta.json"))
 		return nil
 	}
-	if action == "insert" {
-		body, err := os.ReadFile(filepath.Join(runtimeDir(s.DataDir, runID), "staged-batch"))
-		if err != nil {
+	body, err := os.ReadFile(filepath.Join(runtime, "staged-batch"))
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	success, failed, latency := batchEvidence(body, item)
+	if err != nil || !shaEqual(body, meta.Hash) || len(body) != meta.Length || success == nil {
+		return s.insertTrial(ctx, runID, item, "failed", Interrupted, nil, nil, nil)
+	}
+	action, _, err := repairBatch(artifactDir(s.DataDir, runID), runtime)
+	if err != nil {
+		return err
+	}
+	if action == "pending" {
+		// A complete, hash-verified durable stage is also recoverable if the
+		// process stopped before the append. No worker is inferred from the plan.
+		if err := appendVerified(artifactDir(s.DataDir, runID), runtime, body, meta.Hash); err != nil {
 			return err
 		}
-		success, failed := countLines(body)
-		latency := int64(0)
-		if err := s.insertTrial(ctx, runID, item, "succeeded", "", &success, &failed, &latency); err != nil {
-			return err
-		}
-		return os.WriteFile(filepath.Join(runtimeDir(s.DataDir, runID), "committed-length"), []byte(intToString(int(meta.Offset)+len(body))), 0o640)
+	} else if action != "insert" {
+		return s.insertTrial(ctx, runID, item, "failed", Interrupted, nil, nil, nil)
 	}
-	return s.insertTrial(ctx, runID, item, "failed", Interrupted, nil, nil, nil)
-}
-
-func countLines(body []byte) (int, int) {
-	success, failed := 0, 0
-	for _, line := range bytesSplit(body) {
-		if len(line) == 0 {
-			continue
-		}
-		if bytesContains(line, `"status":"succeeded"`) {
-			success++
-		} else {
-			failed++
-		}
-	}
-	return success, failed
-}
-
-func bytesSplit(body []byte) [][]byte {
-	var out [][]byte
-	start := 0
-	for i, b := range body {
-		if b == '\n' {
-			out = append(out, body[start:i])
-			start = i + 1
-		}
-	}
-	if start < len(body) {
-		out = append(out, body[start:])
-	}
-	return out
-}
-
-func bytesContains(b []byte, s string) bool {
-	return len(b) >= len(s) && stringIndex(string(b), s) >= 0
-}
-
-func stringIndex(s, part string) int {
-	for i := 0; i+len(part) <= len(s); i++ {
-		if s[i:i+len(part)] == part {
-			return i
-		}
-	}
-	return -1
+	return s.insertTrial(ctx, runID, item, "succeeded", "", success, failed, latency)
 }
 
 func orphanEmpty(data string) {
