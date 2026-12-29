@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/workspaces"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "repository_id": "{{chiId}}",
+      "commit_sha": "{{chiSha}}",
+      "name": "pm-ws-{{runId}}",
+      "agent_label": "postman"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 202", () => pm.response.to.have.status(202));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      const b = pm.response.json();
+      pm.test("provision operation running", () => pm.expect(b.status).to.eql("running"));
+      pm.test("workspace and operation ids returned", () => {
+          pm.expect(b.workspace_id).to.match(/^[0-9a-f-]{36}$/);
+          pm.expect(b.operation_id).to.match(/^[0-9a-f-]{36}$/);
+      });
+      pm.collectionVariables.set("wsId", b.workspace_id);
+      pm.collectionVariables.set("wsOp", b.operation_id);
+    language: text/javascript
+order: 8000

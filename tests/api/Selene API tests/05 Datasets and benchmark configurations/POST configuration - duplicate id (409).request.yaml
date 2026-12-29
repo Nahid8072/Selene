@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/benchmark-configurations"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "id": "cfg_pm_{{runId}}",
+      "preset": "demonstration",
+      "arms": [
+        "selene",
+        "standard_git"
+      ],
+      "concurrencies": [
+        1,
+        2
+      ],
+      "cache_states": [
+        "warm"
+      ],
+      "repetitions": 1,
+      "scope": "full",
+      "dataset_id": "repo_pm_{{runId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 409", () => pm.response.to.have.status(409));
+      pm.test("Error envelope carries code resource_already_exists", () => {
+          const e = pm.response.json().error;
+          pm.expect(e.code).to.eql("resource_already_exists");
+          pm.expect(e.message).to.be.a("string");
+          pm.expect(e.correlation_id).to.match(/^[0-9a-f]{32}$/);
+      });
+      pm.test("Correlation header matches body", () => {
+          pm.expect(pm.response.headers.get("X-Correlation-ID") || pm.response.json().error.correlation_id).to.eql(pm.response.json().error.correlation_id);
+      });
+    language: text/javascript
+order: 10000

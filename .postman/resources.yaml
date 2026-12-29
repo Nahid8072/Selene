@@ -6,3 +6,7 @@ localResources:
   specs:
     - ../docs/backend/openapi.yaml
     - ../SELENE_BACKEND_HANDOFF/docs/backend/openapi.yaml
+  environments:
+    - ../tests/api/Selene local.environment.yaml
+  collections:
+    - ../tests/api/Selene API tests

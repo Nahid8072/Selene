@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/cache"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      const b = pm.response.json();
+      pm.test("single node is node-a", () => pm.expect(b.node_id).to.eql("node-a"));
+      pm.test("used_bytes is a measurement or null, never invented", () => {
+          if (b.used_bytes !== null) pm.expect(b.used_bytes).to.be.a("number").and.at.least(0);
+      });
+      pm.test("Unmeasured hit/miss counts are null, never zero", () => {
+          pm.expect(b.hit_count).to.be.null;
+          pm.expect(b.miss_count).to.be.null;
+      });
+    language: text/javascript
+order: 9000

@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/workspaces/{{wsId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      const b = pm.response.json();
+      pm.test("status ready", () => pm.expect(b.status).to.eql("ready"));
+      pm.test("HEAD equals pinned base commit", () => {
+          pm.expect(b.base_commit).to.eql(pm.collectionVariables.get("chiSha"));
+          pm.expect(b.head_sha).to.eql(b.base_commit);
+      });
+      pm.test("holds a cache lease", () => pm.expect(b.cache_lease_id).to.match(/^[0-9a-f-]{36}$/));
+      pm.test("no host paths leak", () => pm.expect(pm.response.text()).to.not.match(/\/(tmp|home|var)\//));
+    language: text/javascript
+order: 11000

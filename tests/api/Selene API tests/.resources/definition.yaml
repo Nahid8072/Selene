@@ -1,0 +1,19 @@
+$kind: collection
+description: "Positive and negative tests for every route the Selene Go control plane mounts. Run in order (folders depend on earlier ones). Folder 03 syncs github.com/go-chi/chi and needs network access. Run: newman run tests/api/selene.postman_collection.json -e tests/api/selene.local.postman_environment.json"
+variables:
+  runId: ""
+  repoId: ""
+  chiId: ""
+  chiSha: ""
+  syncOp: ""
+  wsId: ""
+  wsOp: ""
+  wsDel: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // A fresh suffix per run keeps names unique so the collection can be re-run.
+      if (!pm.collectionVariables.get('runId')) {
+          pm.collectionVariables.set('runId', Date.now().toString(36));
+      }
+    language: text/javascript

@@ -1,0 +1,41 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/benchmark-configurations"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "id": "cfg_pm_{{runId}}",
+      "preset": "demonstration",
+      "arms": [
+        "selene",
+        "standard_git"
+      ],
+      "concurrencies": [
+        1,
+        2
+      ],
+      "cache_states": [
+        "warm"
+      ],
+      "repetitions": 1,
+      "scope": "full",
+      "dataset_id": "repo_pm_{{runId}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 201", () => pm.response.to.have.status(201));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      const b = pm.response.json();
+      pm.test("configuration stored as sent", () => {
+          pm.expect(b.preset).to.eql("demonstration");
+          pm.expect(b.arms).to.eql(["selene", "standard_git"]);
+          pm.expect(b.concurrencies).to.eql([1, 2]);
+          pm.expect(b.optimized_git_flags).to.eql([]);
+      });
+    language: text/javascript
+order: 9000

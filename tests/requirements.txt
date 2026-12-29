@@ -1,0 +1,5 @@
+pytest==9.2.0
+pytest-cov==7.1.0
+pytest-html==4.2.0
+selenium==4.55.0
+requests==2.34.2

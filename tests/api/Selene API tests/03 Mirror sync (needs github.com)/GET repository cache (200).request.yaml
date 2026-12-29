@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/repositories/{{chiId}}/cache"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      const b = pm.response.json();
+      pm.test("mirror ready with measured object count", () => {
+          pm.expect(b.state).to.eql("ready");
+          pm.expect(b.object_format).to.eql("sha1");
+          pm.expect(b.object_count).to.be.above(0);
+      });
+    language: text/javascript
+order: 8000

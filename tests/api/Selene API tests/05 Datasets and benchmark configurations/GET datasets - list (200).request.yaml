@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/datasets"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      pm.test("Page envelope shape", () => {
+          const b = pm.response.json();
+          pm.expect(b).to.include.keys("page", "page_size", "total", "data", "correlation_id");
+          pm.expect(b.data).to.be.an("array");
+          pm.expect(b.page).to.eql(1);
+          pm.expect(b.total).to.be.at.least(b.data.length);
+      });
+    language: text/javascript
+order: 6000

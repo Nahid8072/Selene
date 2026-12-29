@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/repositories/{{chiId}}/sync"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 202", () => pm.response.to.have.status(202));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      const b = pm.response.json();
+      pm.test("Operation is running", () => pm.expect(b.status).to.eql("running"));
+      pm.test("operation_id returned", () => pm.expect(b.operation_id).to.match(/^[0-9a-f-]{36}$/));
+      pm.collectionVariables.set("syncOp", b.operation_id);
+    language: text/javascript
+order: 3000

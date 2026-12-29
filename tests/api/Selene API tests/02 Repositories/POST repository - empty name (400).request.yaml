@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/repositories"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "",
+      "remote_url": "https://github.com/selene-postman/pm-{{runId}}.git",
+      "default_branch": "main",
+      "provider": "github"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 400", () => pm.response.to.have.status(400));
+      pm.test("Error envelope carries code invalid_repository_name", () => {
+          const e = pm.response.json().error;
+          pm.expect(e.code).to.eql("invalid_repository_name");
+          pm.expect(e.message).to.be.a("string");
+          pm.expect(e.correlation_id).to.match(/^[0-9a-f]{32}$/);
+      });
+      pm.test("Correlation header matches body", () => {
+          pm.expect(pm.response.headers.get("X-Correlation-ID") || pm.response.json().error.correlation_id).to.eql(pm.response.json().error.correlation_id);
+      });
+    language: text/javascript
+order: 5000

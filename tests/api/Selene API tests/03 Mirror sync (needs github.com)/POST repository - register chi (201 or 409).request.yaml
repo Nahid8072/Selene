@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/repositories"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "chi",
+      "remote_url": "https://github.com/go-chi/chi.git",
+      "default_branch": "master",
+      "provider": "github"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Registered now or already", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));
+      if (pm.response.code === 201) pm.collectionVariables.set("chiId", pm.response.json().id);
+      else pm.collectionVariables.unset("chiId");
+    language: text/javascript
+order: 1000

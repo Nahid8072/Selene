@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/operations/{{wsOp}}"
+method: GET
+scripts:
+  - type: beforeRequest
+    code: |-
+      // wait ~1s between polls
+      const t = Date.now(); while (Date.now() - t < 1000) {}
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      const op = pm.response.json();
+      const n = (pm.variables.get("pollCount") || 0) + 1;
+      if (["pending", "running"].includes(op.status) && n < 90) {
+          pm.variables.set("pollCount", n);
+          postman.setNextRequest(pm.info.requestName);
+      } else {
+          pm.variables.set("pollCount", 0);
+          pm.test("Operation succeeded", () => pm.expect(op.status).to.eql("succeeded"));
+          pm.test("Operation has no error", () => pm.expect(op.error_code).to.be.null);
+      }
+    language: text/javascript
+order: 9000

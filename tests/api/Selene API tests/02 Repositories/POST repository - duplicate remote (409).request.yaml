@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/repositories"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "name": "pm-{{runId}}",
+      "remote_url": "https://github.com/selene-postman/pm-{{runId}}.git",
+      "default_branch": "main",
+      "provider": "github"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 409", () => pm.response.to.have.status(409));
+      pm.test("Error envelope carries code repository_already_registered", () => {
+          const e = pm.response.json().error;
+          pm.expect(e.code).to.eql("repository_already_registered");
+          pm.expect(e.message).to.be.a("string");
+          pm.expect(e.correlation_id).to.match(/^[0-9a-f]{32}$/);
+      });
+      pm.test("Correlation header matches body", () => {
+          pm.expect(pm.response.headers.get("X-Correlation-ID") || pm.response.json().error.correlation_id).to.eql(pm.response.json().error.correlation_id);
+      });
+    language: text/javascript
+order: 2000

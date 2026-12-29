@@ -1,0 +1,19 @@
+$kind: http-request
+name: GET /readyz - database ready
+url: "{{baseUrl}}/readyz"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status is 200", () => pm.response.to.have.status(200));
+      pm.test("Response is JSON", () => pm.response.to.be.json);
+
+      const b = pm.response.json();
+      pm.test("status is ready", () => pm.expect(b.status).to.eql("ready"));
+      pm.test("database check is up", () => {
+          const db = b.checks.find(c => c.name === "database");
+          pm.expect(db.status).to.eql("up");
+          pm.expect(db.checked_at).to.be.a("string");
+      });
+    language: text/javascript
+order: 2000
