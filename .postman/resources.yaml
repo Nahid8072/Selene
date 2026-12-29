@@ -1,0 +1,8 @@
+# Use this workspace to collaborate
+workspace:
+  id: f3fe0d74-ff0d-4def-8a81-6895dad2ba03
+
+localResources:
+  specs:
+    - ../docs/backend/openapi.yaml
+    - ../SELENE_BACKEND_HANDOFF/docs/backend/openapi.yaml
