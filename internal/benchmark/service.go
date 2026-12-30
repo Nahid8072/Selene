@@ -195,6 +195,10 @@ func (s *Service) execute(ctx context.Context, runID string) {
 		dblock.Release(conn)
 	}()
 	if err := s.runCells(ctx, runID); err != nil {
+		if errors.Is(err, errProcessReconciliation) {
+			log.Printf("benchmark process requires reconciliation")
+			return // Do not mark failed while managed processes may still execute.
+		}
 		log.Printf("benchmark run failed: %s", publicError(err))
 		_ = s.finish(ctx, runID, "failed", Interrupted)
 		return
@@ -382,7 +386,11 @@ func (s *Service) writeReports(ctx context.Context, runID, status string) {
 			"cache_hit_rate": hit, "cache_hit_rate_state": hitState,
 			"page_cache_state": "unknown",
 		}
-		for key, value := range trialMeasures(s.workerDurations(runID, arm, cache, conc, rep), success, s.readMetrics(runID)[trialKey(arm, cache, int32(conc), int32(rep))]) {
+		var durations []int64
+		if trialStatus == "succeeded" && workers != nil && *workers == conc {
+			durations = s.workerDurations(runID, arm, cache, conc, rep)
+		}
+		for key, value := range trialMeasures(durations, success, s.readMetrics(runID)[trialKey(arm, cache, int32(conc), int32(rep))]) {
 			item[key] = value
 		}
 		trials = append(trials, item)
@@ -430,9 +438,9 @@ func trialMeasures(durs []int64, success *int, metrics map[string]any) map[strin
 		"cold_end_to_end_throughput_per_second": nil,
 	}
 	if len(durs) > 0 {
-		var sum int64
+		var sum float64
 		for _, d := range durs {
-			sum += d
+			sum += float64(d)
 		}
 		out["sum_worker_interval_ms"] = float64(sum) / 1e6
 		out["average_worker_ms"] = float64(sum) / float64(len(durs)) / 1e6
@@ -467,7 +475,7 @@ func medianNS(durs []int64) float64 {
 	if n%2 == 1 {
 		return float64(ordered[n/2])
 	}
-	return float64(ordered[n/2-1]+ordered[n/2]) / 2
+	return float64(ordered[n/2-1])/2 + float64(ordered[n/2])/2
 }
 
 func metricNS(metrics map[string]any, key string) (int64, bool) {
@@ -492,24 +500,30 @@ func (s *Service) workerDurations(runID, arm, cache string, conc, rep int) []int
 		return nil
 	}
 	var out []int64
+	seen := map[int]bool{}
 	for _, line := range bytes.Split(raw, []byte("\n")) {
 		if len(bytes.TrimSpace(line)) == 0 {
 			continue
 		}
-		var row workerLine
+		var row workerEvidence
 		if json.Unmarshal(line, &row) != nil {
 			continue
 		}
 		if row.Arm != arm || row.Cache != cache || row.Concurrency != conc || row.Repetition != rep {
 			continue
 		}
-		if row.DurationNS > 0 {
-			out = append(out, row.DurationNS)
-			continue
+		if row.Index == nil || *row.Index < 0 || *row.Index >= conc || seen[*row.Index] {
+			return nil
 		}
-		if !row.End.IsZero() && !row.Start.IsZero() {
-			out = append(out, row.End.Sub(row.Start).Nanoseconds())
+		seen[*row.Index] = true
+		if ns := row.duration(); ns != nil {
+			out = append(out, *ns)
+		} else {
+			return nil
 		}
+	}
+	if len(out) != conc {
+		return nil
 	}
 	return out
 }

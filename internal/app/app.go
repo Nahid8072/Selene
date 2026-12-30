@@ -86,7 +86,7 @@ func Run(ctx context.Context, getenv func(string) string) error {
 	}
 	registrySvc := &registry.Service{Pool: pool}
 	bench := &benchmark.Service{Pool: pool, DataDir: getenv(config.EnvDataDir), Root: ctx}
-	if pool != nil && bench.DataDir != "" {
+	if bench.DataDir != "" {
 		if err := bench.Recover(ctx); err != nil {
 			return err
 		}

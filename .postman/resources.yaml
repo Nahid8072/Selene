@@ -1,6 +1,6 @@
 # Use this workspace to collaborate
 workspace:
-  id: 3364d26b-f320-44c9-a386-146df9b6cfe6
+  id: f3fe0d74-ff0d-4def-8a81-6895dad2ba03
 
 localResources:
   specs:
@@ -10,9 +10,3 @@ localResources:
     - ../tests/api/Selene local.environment.yaml
   collections:
     - ../tests/api/Selene API tests
-
-# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
-
-cloudResources:
-  collections:
-    ../tests/api/Selene API tests: 079f8687-f072-5ac5-8be8-1f589ddc6fc6
