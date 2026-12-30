@@ -13,4 +13,4 @@ func execCommand(ctx context.Context, name string, args ...string) *exec.Cmd {
 
 func releaseChild(string, string, *exec.Cmd) error { return errGit }
 
-func reapRecorded(string) {}
+func reapRecorded(context.Context, string) error { return errProcessReconciliation }

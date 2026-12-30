@@ -1,4 +1,5 @@
-import { seleneGet } from "./client.ts";
+import { seleneGet, selenePost, type RequestOptions } from "./client.ts";
+import { createOperationMutation, type AcceptedOperation } from "./operations.ts";
 
 export const completedBenchmarkRunId = "4b23fd55-2d72-4b30-a3a6-57b1062b5547";
 
@@ -200,20 +201,34 @@ export function listRepositories(page = 1, pageSize = 20): Promise<RepositoryPag
   return seleneGet(`/api/v1/repositories?page=${page}&page_size=${pageSize}`);
 }
 
-export function getRepository(id: string): Promise<RepositoryRecord> {
-  return seleneGet(`/api/v1/repositories/${encodeURIComponent(id)}`);
+export function getRepository(id: string, options?: RequestOptions): Promise<RepositoryRecord> {
+  return seleneGet(`/api/v1/repositories/${encodeURIComponent(id)}`, options);
 }
 
-export function getRepositoryCache(id: string): Promise<CacheEntry> {
-  return seleneGet(`/api/v1/repositories/${encodeURIComponent(id)}/cache`);
+export function getRepositoryCache(id: string, options?: RequestOptions): Promise<CacheEntry> {
+  return seleneGet(`/api/v1/repositories/${encodeURIComponent(id)}/cache`, options);
 }
 
-export function listRepositoryRefs(id: string, page = 1, pageSize = 20): Promise<NamedPage<RefEntry>> {
-  return seleneGet(`/api/v1/repositories/${encodeURIComponent(id)}/refs?page=${page}&page_size=${pageSize}`);
+export function listRepositoryRefs(id: string, page = 1, pageSize = 20, options?: RequestOptions): Promise<NamedPage<RefEntry>> {
+  return seleneGet(`/api/v1/repositories/${encodeURIComponent(id)}/refs?page=${page}&page_size=${pageSize}`, options);
 }
 
-export function listRepositoryCommits(id: string, page = 1, pageSize = 20): Promise<NamedPage<CommitEntry>> {
-  return seleneGet(`/api/v1/repositories/${encodeURIComponent(id)}/commits?page=${page}&page_size=${pageSize}`);
+export function listRepositoryCommits(id: string, page = 1, pageSize = 20, options?: RequestOptions): Promise<NamedPage<CommitEntry>> {
+  return seleneGet(`/api/v1/repositories/${encodeURIComponent(id)}/commits?page=${page}&page_size=${pageSize}`, options);
+}
+
+// Retain unresolved operation IDs across route changes in this browser session.
+const repositorySyncs = new Map<string, ReturnType<typeof createOperationMutation>>();
+export function repositorySync(id: string) {
+  let mutation = repositorySyncs.get(id);
+  if (!mutation) {
+    mutation = createOperationMutation(
+      (signal) => selenePost<AcceptedOperation>(`/api/v1/repositories/${encodeURIComponent(id)}/sync`, {}, { signal }),
+      { matches: (operation) => operation.type === "repository_sync" && operation.repository_id === id },
+    );
+    repositorySyncs.set(id, mutation);
+  }
+  return mutation;
 }
 
 export function getCacheRollup(): Promise<CacheRollup> {

@@ -6,9 +6,9 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
-	"time"
 )
 
 func (s *Service) storeLines(ctx context.Context, runID string, item cell, lines []workerLine) error {
@@ -29,28 +29,12 @@ func (s *Service) storeLines(ctx context.Context, runID string, item cell, lines
 	if err := appendVerified(artifactDir(s.DataDir, runID), runtime, body, hash); err != nil {
 		return s.insertTrial(ctx, runID, item, "failed", Interrupted, nil, nil, nil)
 	}
-	var success, failed int
-	var sumNS int64
-	for _, line := range lines {
-		if line.Status == "succeeded" {
-			success++
-		} else {
-			failed++
-		}
-		if line.DurationNS > 0 {
-			sumNS += line.DurationNS
-			continue
-		}
-		if !line.End.IsZero() && !line.Start.IsZero() {
-			sumNS += line.End.Sub(line.Start).Nanoseconds()
-		}
-	}
-	latency := sumNS / int64(time.Millisecond)
+	success, failed, latency := batchEvidence(body, item)
 	status := "succeeded"
-	if len(lines) != int(item.Concurrency) {
+	if success == nil {
 		return s.insertTrial(ctx, runID, item, "failed", Interrupted, nil, nil, nil)
 	}
-	if err := s.insertTrial(ctx, runID, item, status, "", &success, &failed, &latency); err != nil {
+	if err := s.insertTrial(ctx, runID, item, status, "", success, failed, latency); err != nil {
 		return err
 	}
 	return os.WriteFile(filepath.Join(runtime, "committed-length"), []byte(intToString(int(offset)+len(body))), 0o640)
@@ -151,9 +135,27 @@ func (s *Service) gitBatches(ctx context.Context, runID, remote, sha, manifestPa
 		"SELENE_BENCH_PLAN="+filepath.Join(runtime, "git-plan.json"),
 		"SELENE_BENCH_MANIFEST="+manifestPath,
 	)
-	if err := releaseChild(s.DataDir, runID, cmd); err != nil {
+	launchErr := releaseChild(s.DataDir, runID, cmd)
+	if errors.Is(launchErr, errProcessReconciliation) {
+		return launchErr
+	}
+	if err := s.repairRun(ctx, runID); err != nil {
+		return err
+	}
+	if err := s.recoverHarnessResult(ctx, runID); err != nil {
+		return err
+	}
+	if launchErr != nil {
 		for _, item := range cells {
-			_ = s.failBatch(ctx, runID, item, Interrupted)
+			var exists bool
+			if err := s.Pool.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM selene.benchmark_trials WHERE run_id=$1 AND arm=$2 AND cache_state=$3 AND concurrency=$4 AND repetition=$5)`, runID, item.Arm, item.Cache, item.Concurrency, item.Repetition).Scan(&exists); err != nil {
+				return err
+			}
+			if !exists {
+				if err := s.failBatch(ctx, runID, item, Interrupted); err != nil {
+					return err
+				}
+			}
 		}
 		return nil
 	}

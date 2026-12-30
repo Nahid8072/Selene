@@ -23,7 +23,7 @@ type workerLine struct {
 	Error       string    `json:"error_code,omitempty"`
 	Start       time.Time `json:"start"`
 	End         time.Time `json:"end"`
-	DurationNS  int64     `json:"duration_ns,omitempty"`
+	DurationNS  *int64    `json:"duration_ns"`
 }
 
 func (s *Service) runCells(ctx context.Context, runID string) error {
@@ -116,17 +116,19 @@ func (s *Service) seleneBatch(ctx context.Context, runID, remote, sha, format st
 			<-release
 			began := time.Now()
 			err := workspace.CheckoutDetached(ctx, ws, filepath.Join(source, "objects"), format, sha)
+			ended := time.Now() // Verification is outside the provisioning interval.
+			verificationErr := verifyWorkspace(ws, man)
 			line := workerLine{Arm: item.Arm, Cache: item.Cache, Concurrency: int(item.Concurrency), Repetition: int(item.Repetition), Index: n, Start: began, Status: "succeeded"}
 			if err != nil {
 				line.Status = "failed"
 				line.Error = HeadMismatch
-			} else if verifyWorkspace(ws, man) != nil {
+			} else if verificationErr != nil {
 				line.Status = "failed"
 				line.Error = ContentMismatch
 			}
-			ended := time.Now()
 			line.End = ended
-			line.DurationNS = ended.Sub(began).Nanoseconds()
+			duration := ended.Sub(began).Nanoseconds()
+			line.DurationNS = &duration
 			errCh <- finished{line: line, end: ended}
 		}()
 	}
@@ -167,15 +169,7 @@ func (s *Service) recordMetrics(runID string, item cell, prepare, population, ba
 	if prepare <= 0 && population <= 0 && batch <= 0 {
 		return
 	}
-	path := filepath.Join(artifactDir(s.DataDir, runID), "metrics.json")
-	var doc struct {
-		Trials []map[string]any `json:"trials"`
-	}
-	if raw, err := os.ReadFile(path); err == nil && len(raw) > 0 {
-		_ = json.Unmarshal(raw, &doc)
-	}
 	entry := map[string]any{
-		"arm": item.Arm, "cache_state": item.Cache, "concurrency": item.Concurrency, "repetition": item.Repetition,
 		"workspace_batch_ns": batch.Nanoseconds(),
 		"batch_prepare_ns":   prepare.Nanoseconds(),
 	}
@@ -185,6 +179,33 @@ func (s *Service) recordMetrics(runID string, item cell, prepare, population, ba
 	if population > 0 && batch > 0 {
 		entry["cold_total_ns"] = population.Nanoseconds() + batch.Nanoseconds()
 	}
+	s.recordMetricEntry(runID, item, entry)
+}
+
+func (s *Service) recordMetricEntry(runID string, item cell, entry map[string]any) {
+	if len(entry) == 0 {
+		return
+	}
+	path := filepath.Join(artifactDir(s.DataDir, runID), "metrics.json")
+	var doc struct {
+		Trials []map[string]any `json:"trials"`
+	}
+	if raw, err := os.ReadFile(path); err == nil && len(raw) > 0 {
+		_ = json.Unmarshal(raw, &doc)
+	}
+	entry["arm"], entry["cache_state"] = item.Arm, item.Cache
+	entry["concurrency"], entry["repetition"] = item.Concurrency, item.Repetition
+	// A retry after an append/persistence failure replaces the same batch's
+	// actual measurements instead of creating duplicate metric records.
+	kept := doc.Trials[:0]
+	for _, prior := range doc.Trials {
+		conc, _ := number(prior["concurrency"])
+		rep, _ := number(prior["repetition"])
+		if prior["arm"] != item.Arm || prior["cache_state"] != item.Cache || conc != int(item.Concurrency) || rep != int(item.Repetition) {
+			kept = append(kept, prior)
+		}
+	}
+	doc.Trials = kept
 	doc.Trials = append(doc.Trials, entry)
 	raw, err := json.Marshal(doc)
 	if err != nil {

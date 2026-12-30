@@ -14,8 +14,8 @@ type ingestBody struct {
 	Cache           string       `json:"cache_state"`
 	Concurrency     int          `json:"concurrency"`
 	Repetition      int          `json:"repetition"`
-	BatchDurationNS int64        `json:"batch_duration_ns"`
-	BatchPrepareNS  int64        `json:"batch_prepare_ns"`
+	BatchDurationNS *int64       `json:"batch_duration_ns"`
+	BatchPrepareNS  *int64       `json:"batch_prepare_ns"`
 	Workers         []workerBody `json:"workers"`
 }
 
@@ -25,7 +25,7 @@ type workerBody struct {
 	Error      string    `json:"error_code"`
 	Start      time.Time `json:"start"`
 	End        time.Time `json:"end"`
-	DurationNS int64     `json:"duration_ns"`
+	DurationNS *int64    `json:"duration_ns"`
 }
 
 func (s *Service) Ingest(ctx context.Context, runID, token string, body []byte) (map[string]any, *Error) {
@@ -61,9 +61,15 @@ func (s *Service) Ingest(ctx context.Context, runID, token string, body []byte) 
 	if len(req.Workers) != req.Concurrency {
 		return nil, fail(InvalidRequestBody, 400)
 	}
+	if req.Repetition < 1 || req.BatchDurationNS != nil && *req.BatchDurationNS < 0 || req.BatchPrepareNS != nil && *req.BatchPrepareNS < 0 {
+		return nil, fail(InvalidRequestBody, 400)
+	}
 	seen := map[int]struct{}{}
 	lines := make([]workerLine, 0, len(req.Workers))
 	for _, worker := range req.Workers {
+		if worker.DurationNS != nil && *worker.DurationNS < 0 {
+			return nil, fail(InvalidRequestBody, 400)
+		}
 		if worker.Status != "succeeded" && worker.Status != "failed" {
 			return nil, fail(InvalidRequestBody, 400)
 		}
@@ -97,7 +103,14 @@ func (s *Service) Ingest(ctx context.Context, runID, token string, body []byte) 
 	if exists {
 		return nil, fail(ResourceAlreadyExists, 409)
 	}
-	s.recordMetrics(runID, item, time.Duration(req.BatchPrepareNS), 0, time.Duration(req.BatchDurationNS))
+	measures := map[string]any{}
+	if req.BatchPrepareNS != nil {
+		measures["batch_prepare_ns"] = *req.BatchPrepareNS
+	}
+	if req.BatchDurationNS != nil {
+		measures["workspace_batch_ns"] = *req.BatchDurationNS
+	}
+	s.recordMetricEntry(runID, item, measures)
 	if err := s.storeLines(ctx, runID, item, lines); err != nil {
 		return nil, fail(NotPersisted, 500)
 	}

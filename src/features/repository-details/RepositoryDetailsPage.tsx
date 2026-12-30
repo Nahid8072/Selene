@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Badge, Button } from "@sakaniui/react";
 import { Link, useParams } from "react-router";
 import { SeleneApiError } from "../../api/client.ts";
@@ -14,6 +14,7 @@ import {
   type RepositoryRecord,
 } from "../../api/selene.ts";
 import { LivePager } from "../../components/shared/LivePager.tsx";
+import { RepositorySyncAction } from "./RepositorySyncAction.tsx";
 
 function statusVariant(status: string): "success" | "warning" | "danger" | "info" | "neutral" {
   if (status === "ready") return "success";
@@ -43,15 +44,22 @@ export default function RepositoryDetailsPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  const refresh = useCallback(() => {
+    setRefPage(1);
+    setCommitPage(1);
+    setAttempt((value) => value + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
     setLoading(true);
     Promise.all([
-      getRepository(id),
-      getRepositoryCache(id),
-      listRepositoryRefs(id, refPage, 20),
-      listRepositoryCommits(id, commitPage, 20),
+      getRepository(id, options),
+      getRepositoryCache(id, options),
+      listRepositoryRefs(id, refPage, 20, options),
+      listRepositoryCommits(id, commitPage, 20, options),
     ])
       .then(([next, nextCache, nextRefs, nextCommits]) => {
         if (cancelled) return;
@@ -67,7 +75,6 @@ export default function RepositoryDetailsPage() {
       })
       .catch((cause: unknown) => {
         if (cancelled) return;
-        setRecord(null);
         setError(cause instanceof SeleneApiError ? cause.code : "request_failed");
       })
       .finally(() => {
@@ -75,13 +82,14 @@ export default function RepositoryDetailsPage() {
       });
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [attempt, commitPage, id, refPage]);
 
-  if (loading && !record) {
+  if (loading && record?.id !== id) {
     return <p className="section-note">Loading repository {id}.</p>;
   }
-  if (error || !record) {
+  if (!record || record.id !== id) {
     return (
       <div className="page-stack">
         <Alert color="danger" title="Repository not available" description={error ?? "not_found"} />
@@ -95,6 +103,8 @@ export default function RepositoryDetailsPage() {
 
   return (
     <div className="page-stack page-stack--tight">
+      {loading ? <p className="section-note" role="status">Refreshing repository details.</p> : null}
+      {error ? <Alert color="warning" title="Repository refresh failed" description={`${error}. Displayed details are from the previous load.`} /> : null}
       <header className="panel">
         <nav className="crumb" aria-label="Breadcrumb">
           <Link to="/repositories">Repositories</Link>
@@ -134,14 +144,8 @@ export default function RepositoryDetailsPage() {
             <dd>{formatWhen(record.created_at)}</dd>
           </div>
         </dl>
-        <div className="detail-actions">
-          <Button type="button" variant="secondary" size="sm" disabled>
-            Synchronize
-          </Button>
-          <Button type="button" variant="outline" size="sm" disabled>
-            Warm cache
-          </Button>
-        </div>
+        <RepositorySyncAction key={id} id={id} syncing={record.status === "syncing"} onSettled={refresh} />
+        <Button type="button" variant="ghost" size="sm" disabled={loading} onClick={refresh}>Refresh details</Button>
       </header>
       <section className="panel" aria-labelledby="repo-cache">
         <h2 id="repo-cache">Cache</h2>
